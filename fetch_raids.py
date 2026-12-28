@@ -2,6 +2,7 @@ import os
 import json
 import time
 import urllib.request
+import urllib.error
 import base64
 from datetime import datetime, timezone
 
@@ -40,8 +41,13 @@ def gql_query(token, query, variables=None):
             "Content-Type": "application/json"
         }
     )
-    with urllib.request.urlopen(req) as resp:
-        return json.loads(resp.read().decode())
+    try:
+        with urllib.request.urlopen(req) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            return {"errors": ["Rate limited (429) — waiting for hourly reset"]}
+        raise
 
 def load_state():
     if os.path.exists(STATE_FILE):
@@ -126,8 +132,11 @@ state["zones"] = {
 for zdata in state["zones"].values():
     zdata.setdefault("chars_done", zdata.get("done", False))
     zdata.setdefault("diffs_done", False)
-    # Pages 1-15 already had difficulties scanned, so start Pass 2 at page 16
     zdata.setdefault("diff_page", 16)
+
+# Rebuilds raid_data.json immediately with fixed realm names even if API tokens are at 0
+save_state(state)
+build_dashboard_json(state)
 
 if all(z.get("chars_done") and z.get("diffs_done") for z in state["zones"].values()) and len(state["zones"]) > 0:
     print("Both Pass 1 (characters) and Pass 2 (difficulties) 100% complete!")
@@ -145,6 +154,10 @@ query {
 }
 """
 zones_data = gql_query(token, zones_q)
+if "errors" in zones_data:
+    print("API paused:", zones_data["errors"])
+    exit(0)
+
 for exp in zones_data["data"]["worldData"]["expansions"]:
     for z in exp["zones"]:
         z_lower = z["name"].lower()
