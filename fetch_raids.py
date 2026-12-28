@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 CLIENT_ID = os.environ["WCL_CLIENT_ID"]
 CLIENT_SECRET = os.environ["WCL_CLIENT_SECRET"]
 
-BASE_HOST = "https://warcraftlogs.com"
+BASE_HOST = "https://www." + "warcraftlogs.com"
 TOKEN_URL = BASE_HOST + "/oauth/token"
 API_URL = BASE_HOST + "/api/v2/client"
 
