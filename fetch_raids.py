@@ -12,6 +12,8 @@ BASE_HOST = "https://www." + "warcraftlogs.com"
 TOKEN_URL = BASE_HOST + "/oauth/token"
 API_URL = BASE_HOST + "/api/v2/client"
 
+DIFF_MAP = {1: "LFR", 3: "Normal", 4: "Heroic", 5: "Mythic"}
+
 # Fixed window: Dec 15, 2026 00:00:00 UTC to Dec 21, 2026 23:59:59 UTC
 START_MS = int(datetime(2026, 12, 15, 0, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)
 END_MS = int(datetime(2026, 12, 21, 23, 59, 59, tzinfo=timezone.utc).timestamp() * 1000)
@@ -63,10 +65,11 @@ def build_dashboard_json(state):
             "name": z_data["name"],
             "done": z_data["done"],
             "pagesScanned": z_data["next_page"] - 1,
-            "LFR": 0,
-            "Normal": 0,
-            "Heroic": 0,
-            "Mythic": 0,
+            "lastPage": z_data.get("last_page", 0),
+            "LFR": len(z_data.get("LFR", [])),
+            "Normal": len(z_data.get("Normal", [])),
+            "Heroic": len(z_data.get("Heroic", [])),
+            "Mythic": len(z_data.get("Mythic", [])),
             "totalUnique": len(raid_chars)
         })
         for key in raid_chars:
@@ -126,20 +129,28 @@ for exp in zones_data["data"]["worldData"]["expansions"]:
                 state["zones"][zid] = {
                     "name": z["name"],
                     "next_page": 1,
+                    "last_page": 0,
                     "done": False,
-                    "unique": []
+                    "unique": [],
+                    "LFR": [],
+                    "Normal": [],
+                    "Heroic": [],
+                    "Mythic": []
                 }
 
-# Lightweight query: fetches ONLY rankedCharacters (skips expensive fights array)
 reports_q = """
 query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
   reportData {
     reports(zoneID: $zoneID, startTime: $startTime, endTime: $endTime, page: $page, limit: 100) {
       has_more_pages
+      last_page
       data {
         rankedCharacters {
           name
           server { slug region { slug } }
+        }
+        fights(killType: Encounters) {
+          difficulty
         }
       }
     }
@@ -158,6 +169,7 @@ for zid, z_data in state["zones"].items():
         continue
 
     raid_unique = set(z_data["unique"])
+    diff_sets = {d: set(z_data.get(d, [])) for d in ["LFR", "Normal", "Heroic", "Mythic"]}
     page = z_data["next_page"]
 
     print(f"Scanning {z_data['name']} starting at page {page}...")
@@ -175,15 +187,30 @@ for zid, z_data in state["zones"].items():
 
         rep_block = res["data"]["reportData"]["reports"]
         rate = res["data"]["rateLimitData"]
+        z_data["last_page"] = rep_block.get("last_page", 0)
 
         for report in rep_block["data"]:
-            for char in (report.get("rankedCharacters") or []):
+            chars = report.get("rankedCharacters") or []
+            if not chars:
+                continue
+
+            report_diffs = {
+                DIFF_MAP[f["difficulty"]]
+                for f in (report.get("fights") or [])
+                if f.get("difficulty") in DIFF_MAP
+            }
+
+            for char in chars:
                 srv = char["server"]["slug"]
                 reg = char["server"]["region"]["slug"].upper()
                 key = f"{char['name']}-{srv}-{reg}"
                 raid_unique.add(key)
+                for d_name in report_diffs:
+                    diff_sets[d_name].add(key)
 
         z_data["unique"] = list(raid_unique)
+        for d in ["LFR", "Normal", "Heroic", "Mythic"]:
+            z_data[d] = list(diff_sets[d])
 
         if not rep_block["has_more_pages"]:
             z_data["done"] = True
@@ -194,12 +221,12 @@ for zid, z_data in state["zones"].items():
         page += 1
         z_data["next_page"] = page
 
-        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 150):
+        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
             print(f"Paused at page {page} ({rate['pointsSpentThisHour']}/{rate['limitPerHour']} points).")
             hit_limit = True
             break
 
-        time.sleep(0.25)
+        time.sleep(0.35)
 
     save_state(state)
     build_dashboard_json(state)
