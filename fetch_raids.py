@@ -12,8 +12,6 @@ BASE_HOST = "https://www." + "warcraftlogs.com"
 TOKEN_URL = BASE_HOST + "/oauth/token"
 API_URL = BASE_HOST + "/api/v2/client"
 
-DIFF_MAP = {1: "LFR", 3: "Normal", 4: "Heroic", 5: "Mythic"}
-
 # Fixed window: Dec 15, 2026 00:00:00 UTC to Dec 21, 2026 23:59:59 UTC
 START_MS = int(datetime(2026, 12, 15, 0, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)
 END_MS = int(datetime(2026, 12, 21, 23, 59, 59, tzinfo=timezone.utc).timestamp() * 1000)
@@ -65,10 +63,10 @@ def build_dashboard_json(state):
             "name": z_data["name"],
             "done": z_data["done"],
             "pagesScanned": z_data["next_page"] - 1,
-            "LFR": len(z_data["LFR"]),
-            "Normal": len(z_data["Normal"]),
-            "Heroic": len(z_data["Heroic"]),
-            "Mythic": len(z_data["Mythic"]),
+            "LFR": 0,
+            "Normal": 0,
+            "Heroic": 0,
+            "Mythic": 0,
             "totalUnique": len(raid_chars)
         })
         for key in raid_chars:
@@ -93,7 +91,6 @@ def build_dashboard_json(state):
 
 state = load_state()
 
-# Auto-remove old PTR, Complete Raid, or non-Venomous Abyss zones while keeping progress
 state["zones"] = {
     zid: zdata for zid, zdata in state.get("zones", {}).items()
     if "venomous abyss" in zdata["name"].lower()
@@ -105,7 +102,7 @@ state["completed"] = False
 if state.get("completed"):
     print("Scan already 100% complete! Nothing left to fetch.")
     exit(0)
-    
+
 token = get_token()
 
 zones_q = """
@@ -130,13 +127,10 @@ for exp in zones_data["data"]["worldData"]["expansions"]:
                     "name": z["name"],
                     "next_page": 1,
                     "done": False,
-                    "unique": [],
-                    "LFR": [],
-                    "Normal": [],
-                    "Heroic": [],
-                    "Mythic": []
+                    "unique": []
                 }
 
+# Lightweight query: fetches ONLY rankedCharacters (skips expensive fights array)
 reports_q = """
 query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
   reportData {
@@ -146,9 +140,6 @@ query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
         rankedCharacters {
           name
           server { slug region { slug } }
-        }
-        fights(killType: Encounters) {
-          difficulty
         }
       }
     }
@@ -167,7 +158,6 @@ for zid, z_data in state["zones"].items():
         continue
 
     raid_unique = set(z_data["unique"])
-    diff_sets = {d: set(z_data[d]) for d in ["LFR", "Normal", "Heroic", "Mythic"]}
     page = z_data["next_page"]
 
     print(f"Scanning {z_data['name']} starting at page {page}...")
@@ -187,27 +177,13 @@ for zid, z_data in state["zones"].items():
         rate = res["data"]["rateLimitData"]
 
         for report in rep_block["data"]:
-            chars = report.get("rankedCharacters") or []
-            if not chars:
-                continue
-
-            report_diffs = {
-                DIFF_MAP[f["difficulty"]]
-                for f in (report.get("fights") or [])
-                if f.get("difficulty") in DIFF_MAP
-            }
-
-            for char in chars:
+            for char in (report.get("rankedCharacters") or []):
                 srv = char["server"]["slug"]
                 reg = char["server"]["region"]["slug"].upper()
                 key = f"{char['name']}-{srv}-{reg}"
                 raid_unique.add(key)
-                for d_name in report_diffs:
-                    diff_sets[d_name].add(key)
 
         z_data["unique"] = list(raid_unique)
-        for d in ["LFR", "Normal", "Heroic", "Mythic"]:
-            z_data[d] = list(diff_sets[d])
 
         if not rep_block["has_more_pages"]:
             z_data["done"] = True
@@ -218,12 +194,12 @@ for zid, z_data in state["zones"].items():
         page += 1
         z_data["next_page"] = page
 
-        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
-            print(f"Paused at page {page} to stay under hourly limit ({rate['pointsSpentThisHour']}/{rate['limitPerHour']}).")
+        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 150):
+            print(f"Paused at page {page} ({rate['pointsSpentThisHour']}/{rate['limitPerHour']} points).")
             hit_limit = True
             break
 
-        time.sleep(0.35)
+        time.sleep(0.25)
 
     save_state(state)
     build_dashboard_json(state)
