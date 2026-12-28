@@ -8,6 +8,10 @@ from datetime import datetime, timezone
 CLIENT_ID = os.environ["WCL_CLIENT_ID"]
 CLIENT_SECRET = os.environ["WCL_CLIENT_SECRET"]
 
+BASE_HOST = "https://warcraftlogs.com"
+TOKEN_URL = BASE_HOST + "/oauth/token"
+API_URL = BASE_HOST + "/api/v2/client"
+
 TARGET_KEYWORDS = ["venomous abyss", "kith'ix", "kithix", "sporefall"]
 DIFF_MAP = {1: "LFR", 3: "Normal", 4: "Heroic", 5: "Mythic"}
 
@@ -20,7 +24,7 @@ STATE_FILE = "scan_state.json"
 def get_token():
     auth = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
     req = urllib.request.Request(
-        "https://warcraftlogs.com",
+        TOKEN_URL,
         data=b"grant_type=client_credentials",
         headers={"Authorization": f"Basic {auth}"}
     )
@@ -30,7 +34,7 @@ def get_token():
 def gql_query(token, query, variables=None):
     payload = json.dumps({"query": query, "variables": variables or {}}).encode()
     req = urllib.request.Request(
-        "https://warcraftlogs.com",
+        API_URL,
         data=payload,
         headers={
             "Authorization": f"Bearer {token}",
