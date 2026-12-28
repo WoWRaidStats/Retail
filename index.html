@@ -41,38 +41,51 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
-    .header-top {
+    .top-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
 
     h1 {
-      margin: 0 0 6px;
+      margin: 0;
       font-size: 1.6rem;
       letter-spacing: -0.02em;
     }
 
     h2 {
-      margin: 0 0 16px;
+      margin: 0;
       font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+    }
+
+    select, .btn-action {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    select:hover, .btn-action:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .sub {
-      color: var(--muted);
+      color: #8b949e;
       font-size: 0.9rem;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
+      margin-bottom: 16px;
     }
 
     .badge {
@@ -126,14 +139,9 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .reg-pill:hover {
-      border-color: var(--accent);
-    }
+    .reg-pill:hover { border-color: var(--accent); }
 
     .reg-pill.active {
       background: rgba(88, 166, 255, 0.18);
@@ -164,11 +172,6 @@
       border-radius: 10px;
       padding: 18px 20px;
       margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
     }
 
     .hero-num {
@@ -201,12 +204,10 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      transition: opacity 0.2s ease, border-color 0.2s ease;
+      transition: opacity 0.2s ease;
     }
 
-    .box.dimmed {
-      opacity: 0.35;
-    }
+    .box.dimmed { opacity: 0.35; }
 
     .box-top {
       display: flex;
@@ -247,15 +248,6 @@
       background: var(--accent);
       border-radius: 999px;
       transition: width 0.3s ease;
-    }
-
-    .raid-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
     }
 
     .scan-note {
@@ -305,28 +297,19 @@
       font-size: 1.02rem;
     }
 
-    .controls-row {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
     input[type="text"] {
-      flex: 1;
-      min-width: 240px;
+      width: 100%;
       padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card-inner);
       color: var(--text);
       font-size: 0.95rem;
+      margin-bottom: 14px;
       outline: none;
     }
 
-    input[type="text"]:focus {
-      border-color: var(--accent);
-    }
+    input[type="text"]:focus { border-color: var(--accent); }
 
     .srv-bar-wrap {
       display: flex;
@@ -353,33 +336,15 @@
       margin-top: 16px;
       text-align: center;
     }
-
-    .btn-toggle {
-      background: #1b2332;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 9px 20px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .btn-toggle:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="header-top">
-      <div>
-        <h1>Retail WoW Raid Census</h1>
-        <div class="sub" id="meta">Loading data...</div>
-      </div>
+    <div class="top-bar">
+      <h1>Retail WoW Raid Census</h1>
+      <select id="weekSelect"><option>Loading weeks...</option></select>
     </div>
+    <div class="sub" id="meta">Loading data...</div>
 
     <div class="filter-bar" id="regionFilterBar" style="display:none;">
       <span class="filter-label">Regions:</span>
@@ -392,8 +357,8 @@
   </div>
 
   <div class="card">
-    <div class="raid-header-row">
-      <h2 style="margin:0;">Raid Scan Status &amp; Difficulty Breakdown</h2>
+    <div class="top-bar">
+      <h2>Raid Scan Status &amp; Difficulty Breakdown</h2>
     </div>
     <div id="raidScanNotice"></div>
     <div style="overflow-x:auto;">
@@ -415,13 +380,11 @@
   </div>
 
   <div class="card">
-    <h2>
-      <span>Server Breakdown</span>
+    <div class="top-bar">
+      <h2>Server Breakdown</h2>
       <span id="serverCountBadge" style="font-size:0.82rem; color:var(--muted); font-weight:500;"></span>
-    </h2>
-    <div class="controls-row">
-      <input type="text" id="search" placeholder="Filter by server or region (e.g., Area 52, EU, Silvermoon)..." />
     </div>
+    <input type="text" id="search" placeholder="Filter by server or region (e.g., Area 52, EU, Silvermoon)..." />
     <div style="overflow-x:auto;">
       <table>
         <thead>
@@ -436,7 +399,7 @@
       </table>
     </div>
     <div class="show-all-wrap" id="showAllWrap" style="display:none;">
-      <button class="btn-toggle" id="toggleServersBtn" type="button">Show All</button>
+      <button class="btn-action" id="toggleServersBtn" type="button">Show All</button>
     </div>
   </div>
 
@@ -444,6 +407,13 @@
     let rawData = null;
     let excludedRegions = new Set();
     let showAllServers = false;
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
 
     function extractServerRegion(serverLabel) {
       const open = serverLabel.lastIndexOf("(");
@@ -455,18 +425,19 @@
     }
 
     function renderRegionControls() {
-      if (!rawData) return;
       const bar = document.getElementById("regionFilterBar");
       const pills = document.getElementById("regionPills");
+      if (!rawData || !rawData.regions || rawData.regions.length === 0) {
+        bar.style.display = "none";
+        return;
+      }
       bar.style.display = "flex";
       pills.innerHTML = "";
 
       rawData.regions.forEach(([reg]) => {
         const isExcluded = excludedRegions.has(reg);
-        const btn = document.createElement("button");
+        const btn = el("button", "reg-pill " + (isExcluded ? "excluded" : "active"), (isExcluded ? "✕ " : "✓ ") + reg);
         btn.type = "button";
-        btn.className = "reg-pill " + (isExcluded ? "excluded" : "active");
-        btn.textContent = (isExcluded ? "✕ " : "✓ ") + reg;
         btn.title = "Click to " + (isExcluded ? "include" : "exclude") + " " + reg;
         btn.addEventListener("click", () => {
           if (excludedRegions.has(reg)) {
@@ -491,50 +462,61 @@
         : activeRegions.reduce((sum, [, cnt]) => sum + cnt, 0);
 
       const filterNote = allIncluded
-        ? "Across all 5 regions"
+        ? "Across all regions"
         : "Filtered (" + activeRegions.map(([r]) => r).join(", ") + ")";
 
-      const hero = document.getElementById("heroContainer");
-      hero.innerHTML = [
-        '<div class="hero-box">',
-        '  <div>',
-        '    <div class="hero-num">' + displayedTotal.toLocaleString() + '</div>',
-        '    <div class="hero-lbl">Total Unique Characters &bull; <span style="color:var(--accent);">' + filterNote + '</span></div>',
-        '  </div>',
-        '</div>'
-      ].join("");
+      const heroContainer = document.getElementById("heroContainer");
+      heroContainer.innerHTML = "";
+      const heroBox = el("div", "hero-box");
+      heroBox.appendChild(el("div", "hero-num", displayedTotal.toLocaleString()));
+
+      const heroLbl = el("div", "hero-lbl");
+      heroLbl.appendChild(document.createTextNode("Total Unique Characters • "));
+      const noteSpan = el("span", "", filterNote);
+      noteSpan.style.color = "var(--accent)";
+      heroLbl.appendChild(noteSpan);
+      heroBox.appendChild(heroLbl);
+      heroContainer.appendChild(heroBox);
 
       const grid = document.getElementById("statsGrid");
-      grid.innerHTML = rawData.regions.map(([reg, cnt]) => {
+      grid.innerHTML = "";
+
+      rawData.regions.forEach(([reg, cnt]) => {
         const isExcluded = excludedRegions.has(reg);
         const pct = (!isExcluded && displayedTotal > 0)
           ? ((cnt / displayedTotal) * 100).toFixed(1)
           : "0.0";
 
-        return [
-          '<div class="box ' + (isExcluded ? 'dimmed' : '') + '">',
-          '  <div class="box-top">',
-          '    <span class="reg-tag">' + reg + '</span>',
-          '    <span class="reg-pct">' + (isExcluded ? 'Excluded' : pct + '%') + '</span>',
-          '  </div>',
-          '  <div class="num">' + cnt.toLocaleString() + '</div>',
-          '  <div class="mini-bar">',
-          '    <div class="mini-bar-fill" style="width:' + (isExcluded ? 0 : pct) + '%"></div>',
-          '  </div>',
-          '</div>'
-        ].join("");
-      }).join("");
+        const box = el("div", "box" + (isExcluded ? " dimmed" : ""));
+        const top = el("div", "box-top");
+        top.appendChild(el("span", "reg-tag", reg));
+        top.appendChild(el("span", "reg-pct", isExcluded ? "Excluded" : pct + "%"));
+
+        box.appendChild(top);
+        box.appendChild(el("div", "num", cnt.toLocaleString()));
+
+        const miniBar = el("div", "mini-bar");
+        const fill = el("div", "mini-bar-fill");
+        fill.style.width = (isExcluded ? 0 : pct) + "%";
+        miniBar.appendChild(fill);
+        box.appendChild(miniBar);
+
+        grid.appendChild(box);
+      });
     }
 
     function renderRaids() {
       if (!rawData) return;
       const anyIncomplete = rawData.raids.some(r => !r.done);
       const noticeEl = document.getElementById("raidScanNotice");
+      noticeEl.innerHTML = "";
 
       if (anyIncomplete) {
-        noticeEl.innerHTML = '<div class="scan-note">&#9203; <strong>Scan in progress:</strong> Difficulty breakdowns (LFR / Normal / Heroic / Mythic) populate after the unique character scan finishes.</div>';
-      } else {
-        noticeEl.innerHTML = "";
+        const note = el("div", "scan-note");
+        note.appendChild(document.createTextNode("⏳ "));
+        note.appendChild(el("strong", "", "Scan in progress:"));
+        note.appendChild(document.createTextNode(" Difficulty breakdowns (LFR / Normal / Heroic / Mythic) populate after the unique character scan finishes."));
+        noticeEl.appendChild(note);
       }
 
       const tbody = document.getElementById("raidRows");
@@ -542,32 +524,27 @@
 
       rawData.raids.forEach(r => {
         const tr = document.createElement("tr");
-        const statusText = r.phase || (r.done ? "Complete" : "Scanning...");
-        const badgeClass = r.done ? "badge-done" : "badge-prog";
 
-        const formatDiff = (val) => {
-          if (!r.done && (!val || val === 0)) {
-            return '<span class="pending-val">Pending</span>';
-          }
-          return val.toLocaleString();
-        };
+        const nameTd = document.createElement("td");
+        nameTd.appendChild(el("strong", "", r.name));
+        tr.appendChild(nameTd);
 
-        const cells = [
-          '<strong>' + r.name + '</strong>',
-          '<span class="badge ' + badgeClass + '">' + statusText + '</span>',
-          formatDiff(r.LFR),
-          formatDiff(r.Normal),
-          formatDiff(r.Heroic),
-          formatDiff(r.Mythic),
-          '<span class="total-col">' + r.totalUnique.toLocaleString() + '</span>'
-        ];
+        const statusTd = document.createElement("td");
+        const statusText = r.phase || (r.done ? "Done" : "Scanning...");
+        statusTd.appendChild(el("span", "badge " + (r.done ? "badge-done" : "badge-prog"), statusText));
+        tr.appendChild(statusTd);
 
-        cells.forEach(html => {
+        [r.LFR, r.Normal, r.Heroic, r.Mythic].forEach(val => {
           const td = document.createElement("td");
-          td.innerHTML = html;
+          if (!r.done && (!val || val === 0)) {
+            td.appendChild(el("span", "pending-val", "Pending"));
+          } else {
+            td.textContent = val.toLocaleString();
+          }
           tr.appendChild(td);
         });
 
+        tr.appendChild(el("td", "total-col", r.totalUnique.toLocaleString()));
         tbody.appendChild(tr);
       });
     }
@@ -583,7 +560,7 @@
         return true;
       });
 
-      const maxCount = filtered.length > 0 ? filtered[0][1] : 1;
+      const maxCount = filtered.length > 0 ? filtered.at(0).at(1) : 1;
       const visible = (showAllServers || q.length > 0) ? filtered : filtered.slice(0, 10);
 
       document.getElementById("serverCountBadge").textContent =
@@ -596,18 +573,23 @@
         const barPct = Math.max(2, Math.round((count / maxCount) * 100));
         const tr = document.createElement("tr");
 
-        const cells = [
-          String(i + 1),
-          '<strong>' + srv + '</strong>',
-          count.toLocaleString(),
-          '<div class="srv-bar-wrap"><div class="srv-bar"><div class="srv-bar-fill" style="width:' + barPct + '%"></div></div></div>'
-        ];
+        tr.appendChild(el("td", "", String(i + 1)));
 
-        cells.forEach(html => {
-          const td = document.createElement("td");
-          td.innerHTML = html;
-          tr.appendChild(td);
-        });
+        const srvTd = document.createElement("td");
+        srvTd.appendChild(el("strong", "", srv));
+        tr.appendChild(srvTd);
+
+        tr.appendChild(el("td", "", count.toLocaleString()));
+
+        const barTd = document.createElement("td");
+        const wrap = el("div", "srv-bar-wrap");
+        const bar = el("div", "srv-bar");
+        const fill = el("div", "srv-bar-fill");
+        fill.style.width = barPct + "%";
+        bar.appendChild(fill);
+        wrap.appendChild(bar);
+        barTd.appendChild(wrap);
+        tr.appendChild(barTd);
 
         tbody.appendChild(tr);
       });
@@ -631,20 +613,57 @@
       renderServers();
     }
 
-    fetch("raid_data.json?t=" + Date.now())
+    function loadWeek(weekId) {
+      fetch("data/" + weekId + ".json?t=" + Date.now())
+        .then(r => r.json())
+        .then(data => {
+          rawData = data;
+          const isDone = data.status === "Complete" || data.status.startsWith("Totals Complete");
+          const meta = document.getElementById("meta");
+          meta.innerHTML = "";
+
+          const winSpan = document.createElement("span");
+          winSpan.appendChild(el("strong", "", data.window));
+          meta.appendChild(winSpan);
+
+          meta.appendChild(el("span", "", "• Updated " + data.updatedAt));
+          meta.appendChild(el("span", "badge " + (isDone ? "badge-done" : "badge-prog"), data.status));
+
+          updateDashboard();
+        })
+        .catch(() => {
+          rawData = null;
+          document.getElementById("meta").textContent = "This week is queued to scan next—check back after the next hourly run!";
+          document.getElementById("regionFilterBar").style.display = "none";
+          document.getElementById("heroContainer").innerHTML = "";
+          document.getElementById("statsGrid").innerHTML = "";
+          document.getElementById("raidRows").innerHTML = "";
+          document.getElementById("serverRows").innerHTML = "";
+          document.getElementById("showAllWrap").style.display = "none";
+        });
+    }
+
+    fetch("data/weeks.json?t=" + Date.now())
       .then(r => r.json())
-      .then(data => {
-        rawData = data;
-        const isDone = data.status === "Complete";
-        const badgeClass = isDone ? "badge-done" : "badge-prog";
-        document.getElementById("meta").innerHTML =
-          '<span><strong>' + data.window + '</strong></span>' +
-          '<span>&bull; Updated ' + data.updatedAt + '</span>' +
-          '<span class="badge ' + badgeClass + '">' + data.status + '</span>';
-        updateDashboard();
+      .then(weeks => {
+        const sel = document.getElementById("weekSelect");
+        sel.innerHTML = "";
+        weeks.forEach(w => {
+          const raidTag = w.raids && w.raids.length ? " (" + w.raids.join(", ") + ")" : "";
+          const opt = el("option", "", w.label + raidTag);
+          opt.value = w.id;
+          sel.appendChild(opt);
+        });
+
+        const firstReady = weeks.find(w => w.raids && w.raids.length > 0) || weeks.at(0);
+        if (firstReady) {
+          sel.value = firstReady.id;
+          loadWeek(firstReady.id);
+        }
+        sel.addEventListener("change", e => loadWeek(e.target.value));
       })
       .catch(() => {
-        document.getElementById("meta").textContent = "Waiting for raid_data.json...";
+        document.getElementById("meta").textContent = "Waiting for the next hourly GitHub Action run to generate data/weeks.json...";
       });
 
     document.getElementById("search").addEventListener("input", () => {
