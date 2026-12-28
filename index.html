@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail WoW Weekly Raid Census</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; max-width: 900px; margin: 36px auto; padding: 0 20px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 22px; margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    .sub { color: #8b949e; font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-top: 18px; }
+    .box { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px; }
+    .num { font-size: 1.75rem; font-weight: 700; color: #58a6ff; }
+    .lbl { color: #8b949e; font-size: 0.85rem; margin-top: 2px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #e6edf3; font-size: 0.95rem; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #21262d; }
+    th { color: #8b949e; font-weight: 600; font-size: 0.85rem; }
+    .total-col { font-weight: 700; color: #58a6ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Retail WoW Weekly Raid Census</h1>
+    <div class="sub" id="meta">Loading data...</div>
+    <div class="grid" id="statsGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>Breakdown by Raid &amp; Difficulty (Unique Characters)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Raid</th>
+          <th>LFR</th>
+          <th>Normal</th>
+          <th>Heroic</th>
+          <th>Mythic</th>
+          <th>Raid Unique Total</th>
+        </tr>
+      </thead>
+      <tbody id="raidRows"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>All 3 Raids Combined — Server Breakdown</h2>
+    <input type="text" id="search" placeholder="Filter by server or region (e.g., Area 52, EU, Silvermoon)..." />
+    <table>
+      <thead><tr><th>#</th><th>Server (Region)</th><th>Unique Raiders</th></tr></thead>
+      <tbody id="serverRows"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let allServers = [];
+
+    function renderServers(filter = "") {
+      const q = filter.toLowerCase();
+      const filtered = allServers.filter(([srv]) => srv.toLowerCase().includes(q));
+      document.getElementById("serverRows").innerHTML = filtered.map(([srv, count], i) =>
+        `<tr><td>${i + 1}</td><td>${srv}</td><td>${count.toLocaleString()}</td></tr>`
+      ).join("");
+    }
+
+    fetch("raid_data.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById("meta").textContent = `Last ${data.days} days • Updated ${data.updatedAt}`;
+
+        const boxes = [
+          `<div class="box"><div class="num">${data.grandTotalUnique.toLocaleString()}</div><div class="lbl">3-Raid Grand Total (Unique)</div></div>`,
+          ...data.regions.map(([reg, cnt]) =>
+            `<div class="box"><div class="num">${cnt.toLocaleString()}</div><div class="lbl">${reg} Raiders</div></div>`
+          )
+        ];
+        document.getElementById("statsGrid").innerHTML = boxes.join("");
+
+        document.getElementById("raidRows").innerHTML = data.raids.map(r => `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.LFR.toLocaleString()}</td>
+            <td>${r.Normal.toLocaleString()}</td>
+            <td>${r.Heroic.toLocaleString()}</td>
+            <td>${r.Mythic.toLocaleString()}</td>
+            <td class="total-col">${r.totalUnique.toLocaleString()}</td>
+          </tr>
+        `).join("");
+
+        allServers = data.servers;
+        renderServers();
+      })
+      .catch(() => {
+        document.getElementById("meta").textContent = "No data yet — run the GitHub Action first!";
+      });
+
+    document.getElementById("search").addEventListener("input", e => renderServers(e.target.value));
+  </script>
+</body>
+</html>
