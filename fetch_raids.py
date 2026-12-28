@@ -92,10 +92,20 @@ def build_dashboard_json(state):
         json.dump(output, f, indent=2)
 
 state = load_state()
+
+# Auto-remove old PTR, Complete Raid, or non-Venomous Abyss zones while keeping progress
+state["zones"] = {
+    zid: zdata for zid, zdata in state.get("zones", {}).items()
+    if "venomous abyss" in zdata["name"].lower()
+    and "(ptr)" not in zdata["name"].lower()
+    and "complete raid" not in zdata["name"].lower()
+}
+state["completed"] = False
+
 if state.get("completed"):
     print("Scan already 100% complete! Nothing left to fetch.")
     exit(0)
-
+    
 token = get_token()
 
 zones_q = """
