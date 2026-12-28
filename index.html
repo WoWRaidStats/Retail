@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Retail WoW Weekly Raid Census</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; max-width: 900px; margin: 36px auto; padding: 0 20px; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; max-width: 920px; margin: 36px auto; padding: 0 20px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 22px; margin-bottom: 20px; }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; }
     h2 { margin: 0 0 14px; font-size: 1.15rem; }
-    .sub { color: #8b949e; font-size: 0.92rem; }
+    .sub { color: #8b949e; font-size: 0.92rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .badge-done { background: #1f6feb33; color: #58a6ff; border: 1px solid #58a6ff66; }
+    .badge-prog { background: #d2992233; color: #e3b341; border: 1px solid #e3b34166; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-top: 18px; }
     .box { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px; }
     .num { font-size: 1.75rem; font-weight: 700; color: #58a6ff; }
@@ -23,7 +26,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>Retail WoW Weekly Raid Census</h1>
+    <h1>Retail WoW Raid Census</h1>
     <div class="sub" id="meta">Loading data...</div>
     <div class="grid" id="statsGrid"></div>
   </div>
@@ -34,6 +37,7 @@
       <thead>
         <tr>
           <th>Raid</th>
+          <th>Status</th>
           <th>LFR</th>
           <th>Normal</th>
           <th>Heroic</th>
@@ -68,7 +72,13 @@
     fetch("raid_data.json?t=" + Date.now())
       .then(r => r.json())
       .then(data => {
-        document.getElementById("meta").textContent = `Last ${data.days} days • Updated ${data.updatedAt}`;
+        const isDone = data.status === "Complete";
+        const badgeClass = isDone ? "badge-done" : "badge-prog";
+        document.getElementById("meta").innerHTML = `
+          <span><strong>${data.window}</strong></span>
+          <span>• Updated ${data.updatedAt}</span>
+          <span class="badge ${badgeClass}">${data.status}</span>
+        `;
 
         const boxes = [
           `<div class="box"><div class="num">${data.grandTotalUnique.toLocaleString()}</div><div class="lbl">3-Raid Grand Total (Unique)</div></div>`,
@@ -81,6 +91,7 @@
         document.getElementById("raidRows").innerHTML = data.raids.map(r => `
           <tr>
             <td><strong>${r.name}</strong></td>
+            <td>${r.done ? "Done" : `Page ${r.pagesScanned}...`}</td>
             <td>${r.LFR.toLocaleString()}</td>
             <td>${r.Normal.toLocaleString()}</td>
             <td>${r.Heroic.toLocaleString()}</td>
@@ -93,7 +104,7 @@
         renderServers();
       })
       .catch(() => {
-        document.getElementById("meta").textContent = "No data yet — run the GitHub Action first!";
+        document.getElementById("meta").textContent = "Waiting for raid_data.json...";
       });
 
     document.getElementById("search").addEventListener("input", e => renderServers(e.target.value));
