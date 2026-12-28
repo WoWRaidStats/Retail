@@ -11,6 +11,12 @@ CLIENT_SECRET = os.environ["WCL_CLIENT_SECRET"]
 TARGET_KEYWORDS = ["venomous abyss", "kith'ix", "kithix", "sporefall"]
 DIFF_MAP = {1: "LFR", 3: "Normal", 4: "Heroic", 5: "Mythic"}
 
+# Fixed window: Dec 15, 2026 00:00:00 UTC to Dec 21, 2026 23:59:59 UTC
+START_MS = int(datetime(2026, 12, 15, 0, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)
+END_MS = int(datetime(2026, 12, 21, 23, 59, 59, tzinfo=timezone.utc).timestamp() * 1000)
+
+STATE_FILE = "scan_state.json"
+
 def get_token():
     auth = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
     req = urllib.request.Request(
@@ -34,28 +40,86 @@ def gql_query(token, query, variables=None):
     with urllib.request.urlopen(req) as resp:
         return json.loads(resp.read().decode())
 
+def load_state():
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "r") as f:
+            return json.load(f)
+    return {"completed": False, "zones": {}}
+
+def save_state(state):
+    with open(STATE_FILE, "w") as f:
+        json.dump(state, f)
+
+def build_dashboard_json(state):
+    grand_unique = set()
+    grand_regions = {}
+    grand_servers = {}
+    raids_output = []
+
+    for z_id, z_data in state["zones"].items():
+        raid_chars = set(z_data["unique"])
+        raids_output.append({
+            "name": z_data["name"],
+            "done": z_data["done"],
+            "pagesScanned": z_data["next_page"] - 1,
+            "LFR": len(z_data["LFR"]),
+            "Normal": len(z_data["Normal"]),
+            "Heroic": len(z_data["Heroic"]),
+            "Mythic": len(z_data["Mythic"]),
+            "totalUnique": len(raid_chars)
+        })
+        for key in raid_chars:
+            if key not in grand_unique:
+                grand_unique.add(key)
+                _, srv, reg = key.rsplit("-", 2)
+                grand_regions[reg] = grand_regions.get(reg, 0) + 1
+                label = f"{srv.replace('-', ' ').title()} ({reg})"
+                grand_servers[label] = grand_servers.get(label, 0) + 1
+
+    output = {
+        "window": "Dec 15 – Dec 21, 2026",
+        "status": "Complete" if state["completed"] else "In Progress (resumes hourly)",
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "raids": raids_output,
+        "grandTotalUnique": len(grand_unique),
+        "regions": sorted(grand_regions.items(), key=lambda x: x[1], reverse=True),
+        "servers": sorted(grand_servers.items(), key=lambda x: x[1], reverse=True)
+    }
+    with open("raid_data.json", "w") as f:
+        json.dump(output, f, indent=2)
+
+state = load_state()
+if state.get("completed"):
+    print("Scan already 100% complete! Nothing left to fetch.")
+    exit(0)
+
 token = get_token()
 
-# 1. Find the Zone IDs for The Venomous Abyss, Kith'ix, and Sporefall
 zones_q = """
 query {
   worldData {
     expansions {
-      name
       zones { id name }
     }
   }
 }
 """
 zones_data = gql_query(token, zones_q)
-matched_zones = []
 for exp in zones_data["data"]["worldData"]["expansions"]:
     for z in exp["zones"]:
         if any(kw in z["name"].lower() for kw in TARGET_KEYWORDS):
-            matched_zones.append(z)
-
-end_ms = int(time.time() * 1000)
-start_ms = end_ms - (7 * 24 * 60 * 60 * 1000)
+            zid = str(z["id"])
+            if zid not in state["zones"]:
+                state["zones"][zid] = {
+                    "name": z["name"],
+                    "next_page": 1,
+                    "done": False,
+                    "unique": [],
+                    "LFR": [],
+                    "Normal": [],
+                    "Heroic": [],
+                    "Mythic": []
+                }
 
 reports_q = """
 query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
@@ -80,26 +144,27 @@ query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
 }
 """
 
-grand_unique = set()
-grand_regions = {}
-grand_servers = {}
-raids_output = []
+hit_limit = False
 
-for z in matched_zones:
-    raid_unique = set()
-    diff_sets = {"LFR": set(), "Normal": set(), "Heroic": set(), "Mythic": set()}
-    page = 1
+for zid, z_data in state["zones"].items():
+    if z_data["done"]:
+        continue
 
-    print(f"Scanning {z['name']} (Zone ID {z['id']})...")
+    raid_unique = set(z_data["unique"])
+    diff_sets = {d: set(z_data[d]) for d in ["LFR", "Normal", "Heroic", "Mythic"]}
+    page = z_data["next_page"]
+
+    print(f"Scanning {z_data['name']} starting at page {page}...")
     while True:
         res = gql_query(token, reports_q, {
-            "zoneID": z["id"],
-            "startTime": start_ms,
-            "endTime": end_ms,
+            "zoneID": int(zid),
+            "startTime": START_MS,
+            "endTime": END_MS,
             "page": page
         })
         if "errors" in res:
             print("API Error:", res["errors"])
+            hit_limit = True
             break
 
         rep_block = res["data"]["reportData"]["reports"]
@@ -120,43 +185,37 @@ for z in matched_zones:
                 srv = char["server"]["slug"]
                 reg = char["server"]["region"]["slug"].upper()
                 key = f"{char['name']}-{srv}-{reg}"
-
                 raid_unique.add(key)
                 for d_name in report_diffs:
                     diff_sets[d_name].add(key)
 
-                if key not in grand_unique:
-                    grand_unique.add(key)
-                    grand_regions[reg] = grand_regions.get(reg, 0) + 1
-                    label = f"{srv.replace('-', ' ').title()} ({reg})"
-                    grand_servers[label] = grand_servers.get(label, 0) + 1
-
-        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
-            print("Stopping early to stay under hourly API point limit.")
-            break
+        z_data["unique"] = list(raid_unique)
+        for d in ["LFR", "Normal", "Heroic", "Mythic"]:
+            z_data[d] = list(diff_sets[d])
 
         if not rep_block["has_more_pages"]:
+            z_data["done"] = True
+            z_data["next_page"] = page + 1
+            print(f"Finished {z_data['name']}! Total unique: {len(raid_unique)}")
             break
+
         page += 1
+        z_data["next_page"] = page
+
+        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
+            print(f"Paused at page {page} to stay under hourly limit ({rate['pointsSpentThisHour']}/{rate['limitPerHour']}).")
+            hit_limit = True
+            break
+
         time.sleep(0.35)
 
-    raids_output.append({
-        "name": z["name"],
-        "LFR": len(diff_sets["LFR"]),
-        "Normal": len(diff_sets["Normal"]),
-        "Heroic": len(diff_sets["Heroic"]),
-        "Mythic": len(diff_sets["Mythic"]),
-        "totalUnique": len(raid_unique)
-    })
+    save_state(state)
+    build_dashboard_json(state)
+    if hit_limit:
+        break
 
-output = {
-    "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-    "days": 7,
-    "raids": raids_output,
-    "grandTotalUnique": len(grand_unique),
-    "regions": sorted(grand_regions.items(), key=lambda x: x[1], reverse=True),
-    "servers": sorted(grand_servers.items(), key=lambda x: x[1], reverse=True)
-}
-
-with open("raid_data.json", "w") as f:
-    json.dump(output, f, indent=2)
+if all(z["done"] for z in state["zones"].values()) and len(state["zones"]) > 0:
+    state["completed"] = True
+    save_state(state)
+    build_dashboard_json(state)
+    print("All 3 raids 100% scanned!")
