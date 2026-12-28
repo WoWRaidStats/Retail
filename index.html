@@ -91,7 +91,7 @@
         document.getElementById("raidRows").innerHTML = data.raids.map(r => `
           <tr>
             <td><strong>${r.name}</strong></td>
-            <td>${r.done ? "Done" : `Page ${r.pagesScanned} / ${r.lastPage || "?"}`}</td>
+            <td>${r.phase || (r.done ? "Done" : "Scanning...")}</td>
             <td>${r.LFR.toLocaleString()}</td>
             <td>${r.Normal.toLocaleString()}</td>
             <td>${r.Heroic.toLocaleString()}</td>
