@@ -446,8 +446,6 @@
     let showAllServers = false;
 
     function extractServerRegion(serverLabel) {
-      const match = serverLabel.match(/\(([A-Z]{2})\)\s*$/);
-    function extractServerRegion(serverLabel) {
       const open = serverLabel.lastIndexOf("(");
       const close = serverLabel.lastIndexOf(")");
       if (open !== -1 && close > open) {
