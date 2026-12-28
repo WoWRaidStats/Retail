@@ -4,7 +4,7 @@ import time
 import urllib.request
 import urllib.error
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 CLIENT_ID = os.environ["WCL_CLIENT_ID"]
 CLIENT_SECRET = os.environ["WCL_CLIENT_SECRET"]
@@ -14,22 +14,26 @@ TOKEN_URL = BASE_HOST + "/oauth/token"
 API_URL = BASE_HOST + "/api/v2/client"
 
 DIFF_MAP = {1: "LFR", 3: "Normal", 4: "Heroic", 5: "Mythic"}
+EPOCH_START = datetime(2026, 12, 15, 0, 0, 0, tzinfo=timezone.utc)
+CHUNK_MS = 12 * 60 * 60 * 1000       # Start with 12-hour windows
+MIN_CHUNK_MS = 60 * 60 * 1000        # Safety floor: 1 hour (12h -> 6h -> 3h -> 1.5h)
+DATA_DIR = "data"
+STATE_DIR = "state"
+LEGACY_STATE = "scan_state.json"
 
-# Fixed window: Dec 15, 2026 00:00:00 UTC to Dec 21, 2026 23:59:59 UTC
-START_MS = int(datetime(2026, 12, 15, 0, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)
-END_MS = int(datetime(2026, 12, 21, 23, 59, 59, tzinfo=timezone.utc).timestamp() * 1000)
+os.makedirs(DATA_DIR, exist_ok=True)
+os.makedirs(STATE_DIR, exist_ok=True)
 
-# Slice into 12-hour chunks and reverse so we scan newest (Dec 21) to oldest (Dec 15)
-CHUNK_MS = 12 * 60 * 60 * 1000
-WINDOWS = []
-cur = START_MS
-while cur < END_MS:
-    nxt = min(cur + CHUNK_MS - 1, END_MS)
-    WINDOWS.append((cur, nxt))
-    cur += CHUNK_MS
-WINDOWS.reverse()
 
-STATE_FILE = "scan_state.json"
+def build_week_windows(start_ms, end_ms):
+    windows = []
+    cur = start_ms
+    while cur < end_ms:
+        nxt = min(cur + CHUNK_MS - 1, end_ms)
+        windows.append([cur, nxt])
+        cur += CHUNK_MS
+    return windows
+
 
 def get_token():
     auth = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
@@ -40,6 +44,7 @@ def get_token():
     )
     with urllib.request.urlopen(req) as resp:
         return json.loads(resp.read().decode())["access_token"]
+
 
 def gql_query(token, query, variables=None):
     payload = json.dumps({"query": query, "variables": variables or {}}).encode()
@@ -59,42 +64,117 @@ def gql_query(token, query, variables=None):
             return {"errors": ["Rate limited (429) — waiting for hourly reset"]}
         raise
 
-def load_state():
-    if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "r") as f:
-            return json.load(f)
-    return {"completed": False, "zones": {}}
 
-def save_state(state):
-    with open(STATE_FILE, "w") as f:
-        json.dump(state, f)
+def get_all_weeks():
+    now = datetime.now(timezone.utc)
+    weeks = []
+    cur = EPOCH_START
+    while cur <= now:
+        w_end = cur + timedelta(days=6, hours=23, minutes=59, seconds=59)
+        is_past = now > (w_end + timedelta(hours=6))
+        start_ms = int(cur.timestamp() * 1000)
+        end_ms = int(w_end.timestamp() * 1000)
+        label = f"{cur.strftime('%b %d')} – {(cur + timedelta(days=6)).strftime('%b %d, %Y')}"
+        weeks.append({
+            "id": cur.strftime("%Y-%m-%d"),
+            "label": label,
+            "start_dt": cur,
+            "end_dt": cur + timedelta(days=6),
+            "start_ms": start_ms,
+            "end_ms": end_ms,
+            "is_past": is_past
+        })
+        cur += timedelta(days=7)
+    return weeks
 
-def build_dashboard_json(state):
+
+def normalize_zone_state(zdata, week):
+    if "char_windows" not in zdata:
+        zdata["char_windows"] = build_week_windows(week["start_ms"], week["end_ms"])
+        if zdata.get("chars_done"):
+            zdata["char_win"] = len(zdata["char_windows"])
+        else:
+            zdata["char_win"] = 0
+            zdata["next_page"] = 1
+    if "diff_windows" not in zdata:
+        zdata["diff_windows"] = build_week_windows(week["start_ms"], week["end_ms"])
+        if zdata.get("diffs_done"):
+            zdata["diff_win"] = len(zdata["diff_windows"])
+        else:
+            zdata["diff_win"] = 0
+            zdata["diff_page"] = 1
+    zdata.setdefault("next_page", 1)
+    zdata.setdefault("diff_page", 1)
+    zdata.setdefault("total_pages_scanned", 0)
+    zdata.setdefault("last_page", 0)
+    zdata.setdefault("chars_done", False)
+    zdata.setdefault("diffs_done", False)
+    zdata.setdefault("done", zdata["chars_done"] and zdata["diffs_done"])
+    zdata.setdefault("unique", list())
+    for d in ["LFR", "Normal", "Heroic", "Mythic"]:
+        zdata.setdefault(d, list())
+
+
+def migrate_legacy_state():
+    first_state_path = os.path.join(STATE_DIR, "2026-12-15.json")
+    if os.path.exists(LEGACY_STATE) and not os.path.exists(first_state_path):
+        with open(LEGACY_STATE, "r") as f:
+            old = json.load(f)
+        w_start = int(EPOCH_START.timestamp() * 1000)
+        w_end = int((EPOCH_START + timedelta(days=6, hours=23, minutes=59, seconds=59)).timestamp() * 1000)
+        dummy_week = {"start_ms": w_start, "end_ms": w_end}
+
+        clean_zones = {}
+        for zid, zdata in old.get("zones", {}).items():
+            z_lower = zdata["name"].lower()
+            if "venomous abyss" in z_lower and "(ptr)" not in z_lower and "complete raid" not in z_lower:
+                normalize_zone_state(zdata, dummy_week)
+                if not zdata.get("chars_done", False):
+                    zdata["char_win"] = 0
+                    zdata["next_page"] = 1
+                if not zdata.get("diffs_done", False):
+                    zdata["diff_win"] = 0
+                    zdata["diff_page"] = 1
+                clean_zones[zid] = zdata
+
+        if clean_zones:
+            chars_all_done = all(z.get("chars_done") for z in clean_zones.values())
+            diffs_all_done = all(z.get("diffs_done") for z in clean_zones.values())
+            with open(first_state_path, "w") as f:
+                json.dump({
+                    "chars_completed": chars_all_done,
+                    "completed": chars_all_done and diffs_all_done,
+                    "zones": clean_zones
+                }, f)
+def write_week_dashboard(week, w_state):
     grand_unique = set()
     grand_regions = {}
     grand_servers = {}
     raids_output = []
-    total_wins = len(WINDOWS)
 
-    for z_id, z_data in state["zones"].items():
+    for z_id, z_data in w_state["zones"].items():
         raid_chars = set(z_data["unique"])
-        chars_done = z_data.get("chars_done", False)
-        diffs_done = z_data.get("diffs_done", False)
+        c_done = z_data.get("chars_done", False)
+        d_done = z_data.get("diffs_done", False)
+        c_total = len(z_data.get("char_windows", [])) or 14
+        d_total = len(z_data.get("diff_windows", [])) or 14
 
-        if chars_done and diffs_done:
+        if c_done and d_done:
             phase = "Done"
-        elif chars_done:
-            w = min(z_data.get("diff_win", 0) + 1, total_wins)
+        elif c_done:
+            w = min(z_data.get("diff_win", 0) + 1, d_total)
             p = z_data.get("diff_page", 1)
-            phase = f"Diffs w.{w}/{total_wins} p.{p}"
+            phase = f"Diffs w.{w}/{d_total} p.{p}"
         else:
-            w = min(z_data.get("char_win", 0) + 1, total_wins)
+            w = min(z_data.get("char_win", 0) + 1, c_total)
             p = z_data.get("next_page", 1)
-            phase = f"Chars w.{w}/{total_wins} p.{p}"
+            phase = f"Chars w.{w}/{c_total} p.{p}"
 
         raids_output.append({
             "name": z_data["name"],
-            "done": chars_done and diffs_done,
+            "done": c_done and d_done,
+            "charsDone": c_done,
+            "diffsDone": d_done,
             "phase": phase,
             "pagesScanned": z_data.get("total_pages_scanned", 0),
             "lastPage": z_data.get("last_page", 0),
@@ -113,57 +193,58 @@ def build_dashboard_json(state):
                 label = f"{srv.replace('-', ' ').title()} ({reg})"
                 grand_servers[label] = grand_servers.get(label, 0) + 1
 
-    all_chars_done = all(z.get("chars_done", False) for z in state["zones"].values()) and len(state["zones"]) > 0
-    all_diffs_done = all(z.get("diffs_done", False) for z in state["zones"].values()) and len(state["zones"]) > 0
-
-    if all_chars_done and all_diffs_done:
-        status_label = "Complete"
-    elif all_chars_done:
-        status_label = "Totals Complete (backfilling difficulties hourly)"
+    if w_state.get("completed"):
+        status_text = "Complete"
+    elif not week["is_past"]:
+        status_text = "Active Week (updates hourly)"
+    elif w_state.get("chars_completed"):
+        status_text = "Totals Complete (backfilling difficulties hourly)"
     else:
-        status_label = "Pass 1: Scanning Raiders (resumes hourly)"
+        status_text = "Pass 1: Scanning Raiders (resumes hourly)"
 
     output = {
-        "window": "Dec 15 – Dec 21, 2026",
-        "status": status_label,
+        "weekId": week["id"],
+        "window": week["label"],
+        "status": status_text,
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "raids": raids_output,
         "grandTotalUnique": len(grand_unique),
         "regions": sorted(grand_regions.items(), key=lambda x: x[1], reverse=True),
         "servers": sorted(grand_servers.items(), key=lambda x: x[1], reverse=True)
     }
-    with open("raid_data.json", "w") as f:
+    with open(os.path.join(DATA_DIR, f"{week['id']}.json"), "w") as f:
         json.dump(output, f, indent=2)
 
-state = load_state()
 
-state["zones"] = {
-    zid: zdata for zid, zdata in state.get("zones", {}).items()
-    if "venomous abyss" in zdata["name"].lower()
-    and "(ptr)" not in zdata["name"].lower()
-    and "complete raid" not in zdata["name"].lower()
-}
+def rebuild_all_existing(weeks):
+    weeks_index = []
+    for w in reversed(weeks):
+        s_path = os.path.join(STATE_DIR, f"{w['id']}.json")
+        done = False
+        raids_names = []
+        if os.path.exists(s_path):
+            with open(s_path, "r") as f:
+                st = json.load(f)
+            for zdata in st.get("zones", {}).values():
+                normalize_zone_state(zdata, w)
+            done = st.get("completed", False)
+            raids_names = [z["name"] for z in st.get("zones", {}).values()]
+            write_week_dashboard(w, st)
+        entry = {
+            "id": w["id"],
+            "label": w["label"],
+            "completed": done,
+            "isCurrent": not w["is_past"],
+            "raids": raids_names
+        }
+        weeks_index.append(entry)
+    with open(os.path.join(DATA_DIR, "weeks.json"), "w") as f:
+        json.dump(weeks_index, f, indent=2)
 
-# Migrate existing zones cleanly so stuck page >= 26 resets into windowed scanning
-for zdata in state["zones"].values():
-    if "char_win" not in zdata:
-        zdata["char_win"] = 0
-        if not zdata.get("chars_done", False):
-            zdata["next_page"] = 1
-    if "diff_win" not in zdata:
-        zdata["diff_win"] = 0
-        if not zdata.get("diffs_done", False):
-            zdata["diff_page"] = 1
-    zdata.setdefault("total_pages_scanned", 0)
-    zdata.setdefault("chars_done", False)
-    zdata.setdefault("diffs_done", False)
 
-save_state(state)
-build_dashboard_json(state)
-
-if all(z.get("chars_done") and z.get("diffs_done") for z in state["zones"].values()) and len(state["zones"]) > 0:
-    print("Both Pass 1 (characters) and Pass 2 (difficulties) 100% complete!")
-    exit(0)
+migrate_legacy_state()
+weeks = get_all_weeks()
+rebuild_all_existing(weeks)
 
 token = get_token()
 
@@ -171,6 +252,7 @@ zones_q = """
 query {
   worldData {
     expansions {
+      name
       zones { id name }
     }
   }
@@ -181,32 +263,64 @@ if "errors" in zones_data:
     print("API paused:", zones_data["errors"])
     exit(0)
 
-for exp in zones_data["data"]["worldData"]["expansions"]:
-    for z in exp["zones"]:
-        z_lower = z["name"].lower()
-        if "(ptr)" in z_lower or "complete raid" in z_lower:
-            continue
-        if "venomous abyss" in z_lower:
-            zid = str(z["id"])
-            if zid not in state["zones"]:
-                state["zones"][zid] = {
-                    "name": z["name"],
-                    "char_win": 0,
-                    "next_page": 1,
-                    "diff_win": 0,
-                    "diff_page": 1,
-                    "total_pages_scanned": 0,
-                    "last_page": 0,
-                    "chars_done": False,
-                    "diffs_done": False,
-                    "done": False,
-                    "unique": [],
-                    "LFR": [],
-                    "Normal": [],
-                    "Heroic": [],
-                    "Mythic": []
-                }
+latest_exp = zones_data["data"]["worldData"]["expansions"][-1]
+live_raids = [
+    z for z in latest_exp["zones"]
+    if not any(bad in z["name"].lower() for bad in ["(ptr)", "complete raid", "mythic+", "dungeon"])
+]
 
+
+def get_zones_for_week(week):
+    if week["start_dt"] < datetime(2027, 2, 1, 0, 0, 0, tzinfo=timezone.utc):
+        va = [z for z in live_raids if "venomous abyss" in z["name"].lower()]
+        if va:
+            return va
+    return [live_raids[-1]] if live_raids else list()
+
+
+def ensure_week_state(week):
+    s_path = os.path.join(STATE_DIR, f"{week['id']}.json")
+    if os.path.exists(s_path):
+        with open(s_path, "r") as f:
+            w_state = json.load(f)
+    else:
+        w_state = {"chars_completed": False, "completed": False, "zones": dict()}
+
+    w_state.setdefault("chars_completed", w_state.get("completed", False))
+    if not w_state["zones"]:
+        for z in get_zones_for_week(week):
+            w_state["zones"][str(z["id"])] = {
+                "name": z["name"],
+                "char_windows": build_week_windows(week["start_ms"], week["end_ms"]),
+                "char_win": 0,
+                "next_page": 1,
+                "diff_windows": build_week_windows(week["start_ms"], week["end_ms"]),
+                "diff_win": 0,
+                "diff_page": 1,
+                "total_pages_scanned": 0,
+                "last_page": 0,
+                "chars_done": False,
+                "diffs_done": False,
+                "done": False,
+                "unique": list(),
+                "LFR": list(),
+                "Normal": list(),
+                "Heroic": list(),
+                "Mythic": list()
+            }
+    for z_data in w_state["zones"].values():
+        normalize_zone_state(z_data, week)
+    return s_path, w_state
+
+
+def split_window_in_place(windows_list, idx):
+    win_start, win_end = windows_list[idx]
+    span = win_end - win_start
+    if span <= MIN_CHUNK_MS:
+        return False
+    mid = win_start + (span // 2)
+    windows_list[idx:idx + 1] = [[win_start, mid], [mid + 1, win_end]]
+    return True
 fast_chars_q = """
 query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
   reportData {
@@ -253,80 +367,46 @@ query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
 """
 
 hit_limit = False
+now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
 
-# PASS 1: Fast scan for unique characters across 12-hour windows (newest to oldest)
-for zid, z_data in state["zones"].items():
-    if z_data["chars_done"]:
+# PASS 1: Scan unique characters oldest week -> newest week with 12h -> 6h -> 3h auto-split
+for week in weeks:
+    s_path, w_state = ensure_week_state(week)
+
+    if not week["is_past"]:
+        w_state["chars_completed"] = False
+        w_state["completed"] = False
+        for z_data in w_state["zones"].values():
+            wins = z_data["char_windows"]
+            cur_idx = next(
+                (i for i, (ws, we) in enumerate(wins) if ws <= now_ms <= we),
+                len(wins) - 1
+            )
+            z_data["chars_done"] = False
+            if z_data["char_win"] > cur_idx:
+                z_data["char_win"] = cur_idx
+                z_data["next_page"] = 1
+
+    if w_state["chars_completed"]:
         continue
 
-    raid_unique = set(z_data["unique"])
-
-    while z_data["char_win"] < len(WINDOWS) and not hit_limit:
-        win_start, win_end = WINDOWS[z_data["char_win"]]
-        page = z_data["next_page"]
-
-        while True:
-            res = gql_query(token, fast_chars_q, {
-                "zoneID": int(zid),
-                "startTime": win_start,
-                "endTime": win_end,
-                "page": page
-            })
-            if "errors" in res:
-                print("API Error:", res["errors"])
-                hit_limit = True
-                break
-
-            rep_block = res["data"]["reportData"]["reports"]
-            rate = res["data"]["rateLimitData"]
-            z_data["last_page"] = rep_block.get("last_page", 0)
-            z_data["total_pages_scanned"] = z_data.get("total_pages_scanned", 0) + 1
-
-            for report in rep_block["data"]:
-                for char in (report.get("rankedCharacters") or []):
-                    srv = char["server"]["slug"]
-                    reg = char["server"]["region"]["slug"].upper()
-                    raid_unique.add(f"{char['name']}-{srv}-{reg}")
-
-            z_data["unique"] = list(raid_unique)
-
-            if not rep_block["has_more_pages"] or page >= 25:
-                z_data["char_win"] += 1
-                z_data["next_page"] = 1
-                break
-
-            page += 1
-            z_data["next_page"] = page
-
-            if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 150):
-                hit_limit = True
-                break
-
-            time.sleep(0.25)
-
-    if z_data["char_win"] >= len(WINDOWS):
-        z_data["chars_done"] = True
-
-    save_state(state)
-    build_dashboard_json(state)
-    if hit_limit:
-        break
-
-# PASS 2: Backfill difficulties across 12-hour windows (newest to oldest)
-if not hit_limit:
-    for zid, z_data in state["zones"].items():
-        if z_data["diffs_done"]:
+    for zid, z_data in w_state["zones"].items():
+        if z_data["chars_done"]:
             continue
 
         raid_unique = set(z_data["unique"])
-        diff_sets = {d: set(z_data.get(d, [])) for d in ["LFR", "Normal", "Heroic", "Mythic"]}
+        wins = z_data["char_windows"]
 
-        while z_data["diff_win"] < len(WINDOWS) and not hit_limit:
-            win_start, win_end = WINDOWS[z_data["diff_win"]]
-            page = z_data["diff_page"]
+        while z_data["char_win"] < len(wins) and not hit_limit:
+            idx = z_data["char_win"]
+            win_start, win_end = wins[idx]
+            if win_start > now_ms:
+                break
+
+            page = z_data["next_page"]
 
             while True:
-                res = gql_query(token, diff_backfill_q, {
+                res = gql_query(token, fast_chars_q, {
                     "zoneID": int(zid),
                     "startTime": win_start,
                     "endTime": win_end,
@@ -339,53 +419,174 @@ if not hit_limit:
 
                 rep_block = res["data"]["reportData"]["reports"]
                 rate = res["data"]["rateLimitData"]
+                z_data["last_page"] = rep_block.get("last_page", 0)
                 z_data["total_pages_scanned"] = z_data.get("total_pages_scanned", 0) + 1
 
                 for report in rep_block["data"]:
-                    chars = report.get("rankedCharacters") or []
-                    if not chars:
-                        continue
-                    report_diffs = {
-                        DIFF_MAP[f["difficulty"]]
-                        for f in (report.get("fights") or [])
-                        if f.get("difficulty") in DIFF_MAP
-                    }
-                    for char in chars:
+                    chars_list = report.get("rankedCharacters") or list()
+                    for char in chars_list:
                         srv = char["server"]["slug"]
                         reg = char["server"]["region"]["slug"].upper()
-                        key = f"{char['name']}-{srv}-{reg}"
-                        raid_unique.add(key)
-                        for d_name in report_diffs:
-                            diff_sets[d_name].add(key)
+                        raid_unique.add(f"{char['name']}-{srv}-{reg}")
 
                 z_data["unique"] = list(raid_unique)
-                for d in ["LFR", "Normal", "Heroic", "Mythic"]:
-                    z_data[d] = list(diff_sets[d])
+
+                if page >= 25 and rep_block["has_more_pages"]:
+                    if split_window_in_place(wins, idx):
+                        z_data["next_page"] = 1
+                        break
 
                 if not rep_block["has_more_pages"] or page >= 25:
-                    z_data["diff_win"] += 1
-                    z_data["diff_page"] = 1
+                    if win_end < now_ms:
+                        z_data["char_win"] += 1
+                        z_data["next_page"] = 1
+                    else:
+                        z_data["next_page"] = 1
+                        hit_limit = True
                     break
 
                 page += 1
-                z_data["diff_page"] = page
+                z_data["next_page"] = page
 
-                if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
+                if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 150):
                     hit_limit = True
                     break
 
-                time.sleep(0.35)
+                time.sleep(0.25)
 
-        if z_data["diff_win"] >= len(WINDOWS):
-            z_data["diffs_done"] = True
-            z_data["done"] = True
+        if z_data["char_win"] >= len(wins):
+            z_data["chars_done"] = True
 
-        save_state(state)
-        build_dashboard_json(state)
+        with open(s_path, "w") as f:
+            json.dump(w_state, f)
+        write_week_dashboard(week, w_state)
         if hit_limit:
             break
 
-if all(z.get("chars_done") and z.get("diffs_done") for z in state["zones"].values()) and len(state["zones"]) > 0:
-    state["completed"] = True
-    save_state(state)
-    build_dashboard_json(state)
+    if all(z["chars_done"] for z in w_state["zones"].values()) and len(w_state["zones"]) > 0 and week["is_past"]:
+        w_state["chars_completed"] = True
+        with open(s_path, "w") as f:
+            json.dump(w_state, f)
+        write_week_dashboard(week, w_state)
+
+    if hit_limit:
+        break
+
+# PASS 2: Backfill difficulties oldest week -> newest week with 12h -> 6h -> 3h auto-split
+if not hit_limit:
+    for week in weeks:
+        s_path, w_state = ensure_week_state(week)
+
+        if not week["is_past"]:
+            for z_data in w_state["zones"].values():
+                wins = z_data["diff_windows"]
+                cur_idx = next(
+                    (i for i, (ws, we) in enumerate(wins) if ws <= now_ms <= we),
+                    len(wins) - 1
+                )
+                z_data["diffs_done"] = False
+                if z_data["diff_win"] > cur_idx:
+                    z_data["diff_win"] = cur_idx
+                    z_data["diff_page"] = 1
+
+        if w_state.get("completed"):
+            continue
+
+        for zid, z_data in w_state["zones"].items():
+            if z_data["diffs_done"]:
+                continue
+
+            raid_unique = set(z_data["unique"])
+            diff_sets = {d: set(z_data.get(d, list())) for d in ["LFR", "Normal", "Heroic", "Mythic"]}
+            wins = z_data["diff_windows"]
+
+            while z_data["diff_win"] < len(wins) and not hit_limit:
+                idx = z_data["diff_win"]
+                win_start, win_end = wins[idx]
+                if win_start > now_ms:
+                    break
+
+                page = z_data["diff_page"]
+
+                while True:
+                    res = gql_query(token, diff_backfill_q, {
+                        "zoneID": int(zid),
+                        "startTime": win_start,
+                        "endTime": win_end,
+                        "page": page
+                    })
+                    if "errors" in res:
+                        print("API Error:", res["errors"])
+                        hit_limit = True
+                        break
+
+                    rep_block = res["data"]["reportData"]["reports"]
+                    rate = res["data"]["rateLimitData"]
+                    z_data["total_pages_scanned"] = z_data.get("total_pages_scanned", 0) + 1
+
+                    for report in rep_block["data"]:
+                        chars = report.get("rankedCharacters") or list()
+                        if not chars:
+                            continue
+                        fights_list = report.get("fights") or list()
+                        report_diffs = set()
+                        for f in fights_list:
+                            d_id = f.get("difficulty")
+                            if d_id in DIFF_MAP:
+                                report_diffs.add(DIFF_MAP[d_id])
+                        for char in chars:
+                            srv = char["server"]["slug"]
+                            reg = char["server"]["region"]["slug"].upper()
+                            key = f"{char['name']}-{srv}-{reg}"
+                            raid_unique.add(key)
+                            for d_name in report_diffs:
+                                diff_sets[d_name].add(key)
+
+                    z_data["unique"] = list(raid_unique)
+                    for d in ["LFR", "Normal", "Heroic", "Mythic"]:
+                        z_data[d] = list(diff_sets[d])
+
+                    if page >= 25 and rep_block["has_more_pages"]:
+                        if split_window_in_place(wins, idx):
+                            z_data["diff_page"] = 1
+                            break
+
+                    if not rep_block["has_more_pages"] or page >= 25:
+                        if win_end < now_ms:
+                            z_data["diff_win"] += 1
+                            z_data["diff_page"] = 1
+                        else:
+                            z_data["diff_page"] = 1
+                            hit_limit = True
+                        break
+
+                    page += 1
+                    z_data["diff_page"] = page
+
+                    if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
+                        hit_limit = True
+                        break
+
+                    time.sleep(0.35)
+
+            if z_data["diff_win"] >= len(wins):
+                z_data["diffs_done"] = True
+                z_data["done"] = True
+
+            with open(s_path, "w") as f:
+                json.dump(w_state, f)
+            write_week_dashboard(week, w_state)
+            if hit_limit:
+                break
+
+        if all(z["chars_done"] and z["diffs_done"] for z in w_state["zones"].values()) and len(w_state["zones"]) > 0 and week["is_past"]:
+            w_state["completed"] = True
+            with open(s_path, "w") as f:
+                json.dump(w_state, f)
+            write_week_dashboard(week, w_state)
+
+        if hit_limit:
+            break
+
+# Rebuild master weeks.json index after run
+rebuild_all_existing(weeks)
