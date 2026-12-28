@@ -12,7 +12,6 @@ BASE_HOST = "https://www." + "warcraftlogs.com"
 TOKEN_URL = BASE_HOST + "/oauth/token"
 API_URL = BASE_HOST + "/api/v2/client"
 
-TARGET_KEYWORDS = ["venomous abyss", "kith'ix", "kithix", "sporefall"]
 DIFF_MAP = {1: "LFR", 3: "Normal", 4: "Heroic", 5: "Mythic"}
 
 # Fixed window: Dec 15, 2026 00:00:00 UTC to Dec 21, 2026 23:59:59 UTC
@@ -111,7 +110,10 @@ query {
 zones_data = gql_query(token, zones_q)
 for exp in zones_data["data"]["worldData"]["expansions"]:
     for z in exp["zones"]:
-        if any(kw in z["name"].lower() for kw in TARGET_KEYWORDS):
+        z_lower = z["name"].lower()
+        if "(ptr)" in z_lower or "complete raid" in z_lower:
+            continue
+        if "venomous abyss" in z_lower:
             zid = str(z["id"])
             if zid not in state["zones"]:
                 state["zones"][zid] = {
@@ -222,4 +224,4 @@ if all(z["done"] for z in state["zones"].values()) and len(state["zones"]) > 0:
     state["completed"] = True
     save_state(state)
     build_dashboard_json(state)
-    print("All 3 raids 100% scanned!")
+    print("The Venomous Abyss 100% scanned!")
