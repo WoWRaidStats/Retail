@@ -97,7 +97,6 @@
       border: 1px solid rgba(227, 179, 65, 0.45);
     }
 
-    /* Region Filter Bar */
     .filter-bar {
       display: flex;
       align-items: center;
@@ -159,7 +158,6 @@
 
     .pill-reset:hover { text-decoration: underline; }
 
-    /* Hero Total Card */
     .hero-box {
       background: linear-gradient(135deg, #101827 0%, #0d121b 100%);
       border: 1px solid var(--border);
@@ -188,7 +186,6 @@
       font-weight: 500;
     }
 
-    /* 5-Column Region Grid */
     .region-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -252,7 +249,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Raid Breakdown */
     .raid-header-row {
       display: flex;
       justify-content: space-between;
@@ -309,7 +305,6 @@
       font-size: 1.02rem;
     }
 
-    /* Server Breakdown */
     .controls-row {
       display: flex;
       gap: 10px;
@@ -448,137 +443,225 @@
   <script>
     let rawData = null;
     let excludedRegions = new Set();
-let showAllServers = false;
-function extractServerRegion(serverLabel) {
-// Matches "(EU)", "(US)", "(CN)", "(KR)", "(TW)" at the end of server strings
-const match = serverLabel.match(/\(([A-Z]{2})\)\s*$/);
-return match ? match[1] : null;
-}
-function renderRegionControls() {
-if (!rawData) return;
-const bar = document.getElementById("regionFilterBar");
-const pills = document.getElementById("regionPills");
-bar.style.display = "flex";
-pills.innerHTML = rawData.regions.map(([reg]) => {
-const isExcluded = excludedRegions.has(reg);
-return <button type="button" class="reg-pill ${isExcluded ? "excluded" : "active"}" data-region="${reg}" title="Click to ${isExcluded ? "include" : "exclude"} ${reg}" > ${isExcluded ? "✕" : "✓"} ${reg} </button>;
-}).join("");
-pills.querySelectorAll(".reg-pill").forEach(btn => {
-btn.addEventListener("click", () => {
-const reg = btn.dataset.region;
-if (excludedRegions.has(reg)) {
-excludedRegions.delete(reg);
-} else {
-// Prevent excluding every single region at once
-if (excludedRegions.size < rawData.regions.length - 1) {
-excludedRegions.add(reg);
-}
-}
-updateDashboard();
-});
-});
-}
-function renderSummaryCards() {
-if (!rawData) return;
-const activeRegions = rawData.regions.filter(([reg]) => !excludedRegions.has(reg));
-const allIncluded = excludedRegions.size === 0;
-// Use grandTotalUnique when all regions are active; otherwise sum the active regions
-const displayedTotal = allIncluded
-? rawData.grandTotalUnique
-: activeRegions.reduce((sum, [, cnt]) => sum + cnt, 0);
-const filterNote = allIncluded
-? "Across all 5 regions"
-: Filtered (${activeRegions.map(([r]) => r).join(", ")});
-document.getElementById("heroContainer").innerHTML = <div class="hero-box"> <div> <div class="hero-num">${displayedTotal.toLocaleString()}</div> <div class="hero-lbl">Total Unique Characters • <span style="color:var(--accent);">${filterNote}</span></div> </div> </div>;
-document.getElementById("statsGrid").innerHTML = rawData.regions.map(([reg, cnt]) => {
-const isExcluded = excludedRegions.has(reg);
-const pct = (!isExcluded && displayedTotal > 0)
-? ((cnt / displayedTotal) * 100).toFixed(1)
-: "0.0";
-return <div class="box ${isExcluded ? "dimmed" : ""}"> <div class="box-top"> <span class="reg-tag">${reg}</span> <span class="reg-pct">${isExcluded ? "Excluded" : pct + "%"}</span> </div> <div class="num">${cnt.toLocaleString()}</div> <div class="mini-bar"> <div class="mini-bar-fill" style="width: ${isExcluded ? 0 : pct}%"></div> </div> </div>;
-}).join("");
-}
-function renderRaids() {
-if (!rawData) return;
-const anyIncomplete = rawData.raids.some(r => !r.done);
-const noticeEl = document.getElementById("raidScanNotice");
-if (anyIncomplete) {
-noticeEl.innerHTML = <div class="scan-note"> ⏳ <strong>Scan in progress:</strong> Difficulty breakdowns (LFR / Normal / Heroic / Mythic) populate after the unique character scan finishes. </div>;
-} else {
-noticeEl.innerHTML = "";
-}
-document.getElementById("raidRows").innerHTML = rawData.raids.map(r => {
-const statusText = r.phase || (r.done ? "Complete" : "Scanning...");
-const statusBadge = r.done
-? <span class="badge badge-done">${statusText}</span>
-: <span class="badge badge-prog">${statusText}</span>;
-const formatDiff = (val) => {
-if (!r.done && (!val || val === 0)) {
-return <span class="pending-val">Pending</span>;
-}
-return val.toLocaleString();
-};
-return `
-${r.name}
-${statusBadge}${formatDiff(r.LFR)}${formatDiff(r.Normal)}${formatDiff(r.Heroic)}${formatDiff(r.Mythic)}${r.totalUnique.toLocaleString()}`;
-}).join("");
-}
-function renderServers() {
-if (!rawData) return;
-const q = document.getElementById("search").value.trim().toLowerCase();
-const filtered = rawData.servers.filter(([srv]) => {
-const reg = extractServerRegion(srv);
-if (reg && excludedRegions.has(reg)) return false;
-if (q && !srv.toLowerCase().includes(q)) return false;
-return true;
-});
-const maxCount = filtered.length > 0 ? filtered[0][1] : 1;
-const visible = (showAllServers || q.length > 0) ? filtered : filtered.slice(0, 10);
-document.getElementById("serverCountBadge").textContent =
-Showing ${visible.length} of ${filtered.length} servers;
-document.getElementById("serverRows").innerHTML = visible.map(([srv, count], i) => {
-const barPct = Math.max(2, Math.round((count / maxCount) * 100));
-return `
-${i + 1}
-${srv}${count.toLocaleString()}`;
-}).join("");
-const wrap = document.getElementById("showAllWrap");
-const btn = document.getElementById("toggleServersBtn");
-if (filtered.length > 10 && q.length === 0) {
-wrap.style.display = "block";
-btn.textContent = showAllServers
-? "Show Top 10 Only"
-: Show All (${filtered.length} Servers);
-} else {
-wrap.style.display = "none";
-}
-}
-function updateDashboard() {
-renderRegionControls();
-renderSummaryCards();
-renderRaids();
-renderServers();
-}
-fetch("raid_data.json?t=" + Date.now())
-.then(r => r.json())
-.then(data => {
-rawData = data;
-const isDone = data.status === "Complete";
-const badgeClass = isDone ? "badge-done" : "badge-prog";
-document.getElementById("meta").innerHTML = <span><strong>${data.window}</strong></span> <span>• Updated ${data.updatedAt}</span> <span class="badge ${badgeClass}">${data.status}</span>;
-updateDashboard();
-})
-.catch(() => {
-document.getElementById("meta").textContent = "Waiting for raid_data.json...";
-});
-document.getElementById("search").addEventListener("input", () => {
-renderServers();
-});
-document.getElementById("toggleServersBtn").addEventListener("click", () => {
-showAllServers = !showAllServers;
-renderServers();
-});
-document.getElementById("resetRegions").addEventListener("click", () => {
-excludedRegions.clear();
-updateDashboard();
-});
+    let showAllServers = false;
+
+    function extractServerRegion(serverLabel) {
+      const match = serverLabel.match(/\(([A-Z]{2})\)\s*$/);
+    function extractServerRegion(serverLabel) {
+      const open = serverLabel.lastIndexOf("(");
+      const close = serverLabel.lastIndexOf(")");
+      if (open !== -1 && close > open) {
+        return serverLabel.slice(open + 1, close).trim();
+      }
+      return null;
+    }
+
+    function renderRegionControls() {
+      if (!rawData) return;
+      const bar = document.getElementById("regionFilterBar");
+      const pills = document.getElementById("regionPills");
+      bar.style.display = "flex";
+      pills.innerHTML = "";
+
+      rawData.regions.forEach(([reg]) => {
+        const isExcluded = excludedRegions.has(reg);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reg-pill " + (isExcluded ? "excluded" : "active");
+        btn.textContent = (isExcluded ? "✕ " : "✓ ") + reg;
+        btn.title = "Click to " + (isExcluded ? "include" : "exclude") + " " + reg;
+        btn.addEventListener("click", () => {
+          if (excludedRegions.has(reg)) {
+            excludedRegions.delete(reg);
+          } else if (excludedRegions.size < rawData.regions.length - 1) {
+            excludedRegions.add(reg);
+          }
+          updateDashboard();
+        });
+        pills.appendChild(btn);
+      });
+    }
+
+    function renderSummaryCards() {
+      if (!rawData) return;
+
+      const activeRegions = rawData.regions.filter(([reg]) => !excludedRegions.has(reg));
+      const allIncluded = excludedRegions.size === 0;
+
+      const displayedTotal = allIncluded
+        ? rawData.grandTotalUnique
+        : activeRegions.reduce((sum, [, cnt]) => sum + cnt, 0);
+
+      const filterNote = allIncluded
+        ? "Across all 5 regions"
+        : "Filtered (" + activeRegions.map(([r]) => r).join(", ") + ")";
+
+      const hero = document.getElementById("heroContainer");
+      hero.innerHTML = [
+        '<div class="hero-box">',
+        '  <div>',
+        '    <div class="hero-num">' + displayedTotal.toLocaleString() + '</div>',
+        '    <div class="hero-lbl">Total Unique Characters &bull; <span style="color:var(--accent);">' + filterNote + '</span></div>',
+        '  </div>',
+        '</div>'
+      ].join("");
+
+      const grid = document.getElementById("statsGrid");
+      grid.innerHTML = rawData.regions.map(([reg, cnt]) => {
+        const isExcluded = excludedRegions.has(reg);
+        const pct = (!isExcluded && displayedTotal > 0)
+          ? ((cnt / displayedTotal) * 100).toFixed(1)
+          : "0.0";
+
+        return [
+          '<div class="box ' + (isExcluded ? 'dimmed' : '') + '">',
+          '  <div class="box-top">',
+          '    <span class="reg-tag">' + reg + '</span>',
+          '    <span class="reg-pct">' + (isExcluded ? 'Excluded' : pct + '%') + '</span>',
+          '  </div>',
+          '  <div class="num">' + cnt.toLocaleString() + '</div>',
+          '  <div class="mini-bar">',
+          '    <div class="mini-bar-fill" style="width:' + (isExcluded ? 0 : pct) + '%"></div>',
+          '  </div>',
+          '</div>'
+        ].join("");
+      }).join("");
+    }
+
+    function renderRaids() {
+      if (!rawData) return;
+      const anyIncomplete = rawData.raids.some(r => !r.done);
+      const noticeEl = document.getElementById("raidScanNotice");
+
+      if (anyIncomplete) {
+        noticeEl.innerHTML = '<div class="scan-note">&#9203; <strong>Scan in progress:</strong> Difficulty breakdowns (LFR / Normal / Heroic / Mythic) populate after the unique character scan finishes.</div>';
+      } else {
+        noticeEl.innerHTML = "";
+      }
+
+      const tbody = document.getElementById("raidRows");
+      tbody.innerHTML = "";
+
+      rawData.raids.forEach(r => {
+        const tr = document.createElement("tr");
+        const statusText = r.phase || (r.done ? "Complete" : "Scanning...");
+        const badgeClass = r.done ? "badge-done" : "badge-prog";
+
+        const formatDiff = (val) => {
+          if (!r.done && (!val || val === 0)) {
+            return '<span class="pending-val">Pending</span>';
+          }
+          return val.toLocaleString();
+        };
+
+        const cells = [
+          '<strong>' + r.name + '</strong>',
+          '<span class="badge ' + badgeClass + '">' + statusText + '</span>',
+          formatDiff(r.LFR),
+          formatDiff(r.Normal),
+          formatDiff(r.Heroic),
+          formatDiff(r.Mythic),
+          '<span class="total-col">' + r.totalUnique.toLocaleString() + '</span>'
+        ];
+
+        cells.forEach(html => {
+          const td = document.createElement("td");
+          td.innerHTML = html;
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderServers() {
+      if (!rawData) return;
+      const q = document.getElementById("search").value.trim().toLowerCase();
+
+      const filtered = rawData.servers.filter(([srv]) => {
+        const reg = extractServerRegion(srv);
+        if (reg && excludedRegions.has(reg)) return false;
+        if (q && !srv.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const maxCount = filtered.length > 0 ? filtered[0][1] : 1;
+      const visible = (showAllServers || q.length > 0) ? filtered : filtered.slice(0, 10);
+
+      document.getElementById("serverCountBadge").textContent =
+        "Showing " + visible.length + " of " + filtered.length + " servers";
+
+      const tbody = document.getElementById("serverRows");
+      tbody.innerHTML = "";
+
+      visible.forEach(([srv, count], i) => {
+        const barPct = Math.max(2, Math.round((count / maxCount) * 100));
+        const tr = document.createElement("tr");
+
+        const cells = [
+          String(i + 1),
+          '<strong>' + srv + '</strong>',
+          count.toLocaleString(),
+          '<div class="srv-bar-wrap"><div class="srv-bar"><div class="srv-bar-fill" style="width:' + barPct + '%"></div></div></div>'
+        ];
+
+        cells.forEach(html => {
+          const td = document.createElement("td");
+          td.innerHTML = html;
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      const wrap = document.getElementById("showAllWrap");
+      const btn = document.getElementById("toggleServersBtn");
+      if (filtered.length > 10 && q.length === 0) {
+        wrap.style.display = "block";
+        btn.textContent = showAllServers
+          ? "Show Top 10 Only"
+          : "Show All (" + filtered.length + " Servers)";
+      } else {
+        wrap.style.display = "none";
+      }
+    }
+
+    function updateDashboard() {
+      renderRegionControls();
+      renderSummaryCards();
+      renderRaids();
+      renderServers();
+    }
+
+    fetch("raid_data.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        rawData = data;
+        const isDone = data.status === "Complete";
+        const badgeClass = isDone ? "badge-done" : "badge-prog";
+        document.getElementById("meta").innerHTML =
+          '<span><strong>' + data.window + '</strong></span>' +
+          '<span>&bull; Updated ' + data.updatedAt + '</span>' +
+          '<span class="badge ' + badgeClass + '">' + data.status + '</span>';
+        updateDashboard();
+      })
+      .catch(() => {
+        document.getElementById("meta").textContent = "Waiting for raid_data.json...";
+      });
+
+    document.getElementById("search").addEventListener("input", () => {
+      renderServers();
+    });
+
+    document.getElementById("toggleServersBtn").addEventListener("click", () => {
+      showAllServers = !showAllServers;
+      renderServers();
+    });
+
+    document.getElementById("resetRegions").addEventListener("click", () => {
+      excludedRegions.clear();
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
