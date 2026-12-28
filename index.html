@@ -50,7 +50,7 @@
   </div>
 
   <div class="card">
-    <h2>All 3 Raids Combined — Server Breakdown</h2>
+    <h2>Server Breakdown</h2>
     <input type="text" id="search" placeholder="Filter by server or region (e.g., Area 52, EU, Silvermoon)..." />
     <table>
       <thead><tr><th>#</th><th>Server (Region)</th><th>Unique Raiders</th></tr></thead>
@@ -81,7 +81,7 @@
         `;
 
         const boxes = [
-          `<div class="box"><div class="num">${data.grandTotalUnique.toLocaleString()}</div><div class="lbl">3-Raid Grand Total (Unique)</div></div>`,
+          `<div class="box"><div class="num">${data.grandTotalUnique.toLocaleString()}</div><div class="lbl">Total Unique Raiders</div></div>`,
           ...data.regions.map(([reg, cnt]) =>
             `<div class="box"><div class="num">${cnt.toLocaleString()}</div><div class="lbl">${reg} Raiders</div></div>`
           )
@@ -91,7 +91,7 @@
         document.getElementById("raidRows").innerHTML = data.raids.map(r => `
           <tr>
             <td><strong>${r.name}</strong></td>
-            <td>${r.done ? "Done" : `Page ${r.pagesScanned}...`}</td>
+            <td>${r.done ? "Done" : `Page ${r.pagesScanned} / ${r.lastPage || "?"}`}</td>
             <td>${r.LFR.toLocaleString()}</td>
             <td>${r.Normal.toLocaleString()}</td>
             <td>${r.Heroic.toLocaleString()}</td>
