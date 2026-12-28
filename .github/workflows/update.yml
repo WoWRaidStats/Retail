@@ -28,5 +28,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@github.com"
-          git add raid_data.json scan_state.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update raid census progress" && git push)
+          git add data/ state/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update weekly raid census" && git push)
