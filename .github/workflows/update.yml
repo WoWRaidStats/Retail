@@ -1,0 +1,32 @@
+name: Update Retail Raid Data
+
+on:
+  schedule:
+    - cron: "5 * * * *" # Runs automatically once an hour
+  workflow_dispatch:     # Adds a manual "Run workflow" button
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch Warcraft Logs data
+        env:
+          WCL_CLIENT_ID: ${{ secrets.WCL_CLIENT_ID }}
+          WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
+        run: python fetch_raids.py
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add raid_data.json scan_state.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update raid census progress" && git push)
