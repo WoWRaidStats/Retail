@@ -61,9 +61,20 @@ def build_dashboard_json(state):
 
     for z_id, z_data in state["zones"].items():
         raid_chars = set(z_data["unique"])
+        chars_done = z_data.get("chars_done", z_data.get("done", False))
+        diffs_done = z_data.get("diffs_done", False)
+
+        if chars_done and diffs_done:
+            phase = "Done"
+        elif chars_done:
+            phase = f"Diffs p.{z_data.get('diff_page', 1) - 1}"
+        else:
+            phase = f"Chars p.{z_data['next_page'] - 1}"
+
         raids_output.append({
             "name": z_data["name"],
-            "done": z_data["done"],
+            "done": chars_done and diffs_done,
+            "phase": phase,
             "pagesScanned": z_data["next_page"] - 1,
             "lastPage": z_data.get("last_page", 0),
             "LFR": len(z_data.get("LFR", [])),
@@ -80,9 +91,19 @@ def build_dashboard_json(state):
                 label = f"{srv.replace('-', ' ').title()} ({reg})"
                 grand_servers[label] = grand_servers.get(label, 0) + 1
 
+    all_chars_done = all(z.get("chars_done", False) for z in state["zones"].values()) and len(state["zones"]) > 0
+    all_diffs_done = all(z.get("diffs_done", False) for z in state["zones"].values()) and len(state["zones"]) > 0
+
+    if all_chars_done and all_diffs_done:
+        status_label = "Complete"
+    elif all_chars_done:
+        status_label = "Totals Complete (backfilling difficulties hourly)"
+    else:
+        status_label = "Pass 1: Scanning Raiders (resumes hourly)"
+
     output = {
         "window": "Dec 15 – Dec 21, 2026",
-        "status": "Complete" if state["completed"] else "In Progress (resumes hourly)",
+        "status": status_label,
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "raids": raids_output,
         "grandTotalUnique": len(grand_unique),
@@ -100,10 +121,15 @@ state["zones"] = {
     and "(ptr)" not in zdata["name"].lower()
     and "complete raid" not in zdata["name"].lower()
 }
-state["completed"] = False
 
-if state.get("completed"):
-    print("Scan already 100% complete! Nothing left to fetch.")
+for zdata in state["zones"].values():
+    zdata.setdefault("chars_done", zdata.get("done", False))
+    zdata.setdefault("diffs_done", False)
+    # Pages 1-15 already had difficulties scanned, so start Pass 2 at page 16
+    zdata.setdefault("diff_page", 16)
+
+if all(z.get("chars_done") and z.get("diffs_done") for z in state["zones"].values()) and len(state["zones"]) > 0:
+    print("Both Pass 1 (characters) and Pass 2 (difficulties) 100% complete!")
     exit(0)
 
 token = get_token()
@@ -129,7 +155,10 @@ for exp in zones_data["data"]["worldData"]["expansions"]:
                 state["zones"][zid] = {
                     "name": z["name"],
                     "next_page": 1,
+                    "diff_page": 1,
                     "last_page": 0,
+                    "chars_done": False,
+                    "diffs_done": False,
                     "done": False,
                     "unique": [],
                     "LFR": [],
@@ -138,7 +167,28 @@ for exp in zones_data["data"]["worldData"]["expansions"]:
                     "Mythic": []
                 }
 
-reports_q = """
+fast_chars_q = """
+query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
+  reportData {
+    reports(zoneID: $zoneID, startTime: $startTime, endTime: $endTime, page: $page, limit: 100) {
+      has_more_pages
+      last_page
+      data {
+        rankedCharacters {
+          name
+          server { slug region { slug } }
+        }
+      }
+    }
+  }
+  rateLimitData {
+    pointsSpentThisHour
+    limitPerHour
+  }
+}
+"""
+
+diff_backfill_q = """
 query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
   reportData {
     reports(zoneID: $zoneID, startTime: $startTime, endTime: $endTime, page: $page, limit: 100) {
@@ -164,17 +214,16 @@ query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
 
 hit_limit = False
 
+# PASS 1: Fast scan for unique characters
 for zid, z_data in state["zones"].items():
-    if z_data["done"]:
+    if z_data["chars_done"]:
         continue
 
     raid_unique = set(z_data["unique"])
-    diff_sets = {d: set(z_data.get(d, [])) for d in ["LFR", "Normal", "Heroic", "Mythic"]}
     page = z_data["next_page"]
 
-    print(f"Scanning {z_data['name']} starting at page {page}...")
     while True:
-        res = gql_query(token, reports_q, {
+        res = gql_query(token, fast_chars_q, {
             "zoneID": int(zid),
             "startTime": START_MS,
             "endTime": END_MS,
@@ -190,51 +239,99 @@ for zid, z_data in state["zones"].items():
         z_data["last_page"] = rep_block.get("last_page", 0)
 
         for report in rep_block["data"]:
-            chars = report.get("rankedCharacters") or []
-            if not chars:
-                continue
-
-            report_diffs = {
-                DIFF_MAP[f["difficulty"]]
-                for f in (report.get("fights") or [])
-                if f.get("difficulty") in DIFF_MAP
-            }
-
-            for char in chars:
+            for char in (report.get("rankedCharacters") or []):
                 srv = char["server"]["slug"]
                 reg = char["server"]["region"]["slug"].upper()
-                key = f"{char['name']}-{srv}-{reg}"
-                raid_unique.add(key)
-                for d_name in report_diffs:
-                    diff_sets[d_name].add(key)
+                raid_unique.add(f"{char['name']}-{srv}-{reg}")
 
         z_data["unique"] = list(raid_unique)
-        for d in ["LFR", "Normal", "Heroic", "Mythic"]:
-            z_data[d] = list(diff_sets[d])
 
         if not rep_block["has_more_pages"]:
-            z_data["done"] = True
+            z_data["chars_done"] = True
             z_data["next_page"] = page + 1
-            print(f"Finished {z_data['name']}! Total unique: {len(raid_unique)}")
             break
 
         page += 1
         z_data["next_page"] = page
 
-        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
-            print(f"Paused at page {page} ({rate['pointsSpentThisHour']}/{rate['limitPerHour']} points).")
+        if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 150):
             hit_limit = True
             break
 
-        time.sleep(0.35)
+        time.sleep(0.25)
 
     save_state(state)
     build_dashboard_json(state)
     if hit_limit:
         break
 
-if all(z["done"] for z in state["zones"].values()) and len(state["zones"]) > 0:
+# PASS 2: Backfill difficulties once Pass 1 is 100% done and API points remain
+if not hit_limit:
+    for zid, z_data in state["zones"].items():
+        if z_data["diffs_done"]:
+            continue
+
+        raid_unique = set(z_data["unique"])
+        diff_sets = {d: set(z_data.get(d, [])) for d in ["LFR", "Normal", "Heroic", "Mythic"]}
+        page = z_data["diff_page"]
+
+        while True:
+            res = gql_query(token, diff_backfill_q, {
+                "zoneID": int(zid),
+                "startTime": START_MS,
+                "endTime": END_MS,
+                "page": page
+            })
+            if "errors" in res:
+                print("API Error:", res["errors"])
+                hit_limit = True
+                break
+
+            rep_block = res["data"]["reportData"]["reports"]
+            rate = res["data"]["rateLimitData"]
+
+            for report in rep_block["data"]:
+                chars = report.get("rankedCharacters") or []
+                if not chars:
+                    continue
+                report_diffs = {
+                    DIFF_MAP[f["difficulty"]]
+                    for f in (report.get("fights") or [])
+                    if f.get("difficulty") in DIFF_MAP
+                }
+                for char in chars:
+                    srv = char["server"]["slug"]
+                    reg = char["server"]["region"]["slug"].upper()
+                    key = f"{char['name']}-{srv}-{reg}"
+                    raid_unique.add(key)
+                    for d_name in report_diffs:
+                        diff_sets[d_name].add(key)
+
+            z_data["unique"] = list(raid_unique)
+            for d in ["LFR", "Normal", "Heroic", "Mythic"]:
+                z_data[d] = list(diff_sets[d])
+
+            if not rep_block["has_more_pages"]:
+                z_data["diffs_done"] = True
+                z_data["done"] = True
+                z_data["diff_page"] = page + 1
+                break
+
+            page += 1
+            z_data["diff_page"] = page
+
+            if rate["pointsSpentThisHour"] > (rate["limitPerHour"] - 250):
+                hit_limit = True
+                break
+
+            time.sleep(0.35)
+
+        save_state(state)
+        build_dashboard_json(state)
+        if hit_limit:
+            break
+
+if all(z.get("chars_done") and z.get("diffs_done") for z in state["zones"].values()) and len(state["zones"]) > 0:
     state["completed"] = True
     save_state(state)
     build_dashboard_json(state)
-    print("The Venomous Abyss 100% scanned!")
