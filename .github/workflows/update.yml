@@ -2,7 +2,7 @@ name: Update Retail Raid Data
 
 on:
   schedule:
-    - cron: "5 * * * *" # Runs automatically once an hour
+    - cron: "30 * * * *" # Runs automatically once an hour
   workflow_dispatch:     # Adds a manual "Run workflow" button
 
 permissions:
