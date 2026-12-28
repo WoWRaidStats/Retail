@@ -86,7 +86,8 @@ def build_dashboard_json(state):
         for key in raid_chars:
             if key not in grand_unique:
                 grand_unique.add(key)
-                _, srv, reg = key.rsplit("-", 2)
+                _, rest = key.split("-", 1)
+                srv, reg = rest.rsplit("-", 1)
                 grand_regions[reg] = grand_regions.get(reg, 0) + 1
                 label = f"{srv.replace('-', ' ').title()} ({reg})"
                 grand_servers[label] = grand_servers.get(label, 0) + 1
