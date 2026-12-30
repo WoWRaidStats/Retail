@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Retail WoW Weekly Raid Census</title>
-  <!-- Save your first image (Arator / Light-infused elf) as favicon.png in the same folder -->
   <link rel="icon" type="image/png" href="favicon.png?v=2" />
   <link rel="apple-touch-icon" href="favicon.png?v=2" />
   <style>
@@ -12,7 +11,8 @@
       /* WoW: Midnight — Void Indigo, Twilight Obsidian & Sunwell Gold */
       --bg: #08060e;
       --card: rgba(18, 13, 30, 0.94);
-      --card-inner: rgba(11, 8, 20, 0.9);
+      --card-inner: rgba(11, 8, 20, 0.92);
+      --popover: #120d1f;
       --border: #332452;
       --text: #f3effa;
       --muted: #a699be;
@@ -38,7 +38,6 @@
       position: relative;
     }
 
-    /* Fast fixed background layer that won't stutter without hardware acceleration */
     body::before {
       content: "";
       position: fixed;
@@ -86,21 +85,257 @@
       color: #f7f2ff;
     }
 
-    select, .btn-action {
+    .btn-action {
       padding: 8px 13px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card-inner);
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: border-color 0.15s ease, color 0.15s ease;
     }
 
-    select:hover, .btn-action:hover {
+    .btn-action:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    .week-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+    }
+
+    .btn-current-week {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(157, 107, 255, 0.45);
+      background: rgba(157, 107, 255, 0.14);
+      color: #d7c2ff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-current-week:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(240, 192, 90, 0.16);
+      color: var(--accent);
+    }
+
+    .btn-current-week:disabled {
+      opacity: 0.5;
+      cursor: default;
+      border-color: var(--border);
+      background: var(--card-inner);
+      color: var(--muted);
+    }
+
+    .week-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 192, 90, 0.45);
+      background: var(--card-inner);
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 245px;
+      transition: border-color 0.15s ease;
+    }
+
+    .week-trigger:hover, .week-trigger.open { border-color: var(--accent); }
+
+    .week-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 390px;
+      max-width: calc(100vw - 40px);
+      background: var(--popover);
+      border: 1px solid rgba(240, 192, 90, 0.4);
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      display: none;
+      overflow: hidden;
+    }
+
+    .week-popover.open { display: block; }
+
+    .wp-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 8, 20, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wp-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wp-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .wp-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .wp-toggle input { accent-color: var(--accent); cursor: pointer; }
+
+    .wp-raids {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .raid-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #1a122b;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .raid-pill:hover { border-color: var(--accent); color: var(--text); }
+
+    .raid-pill.active {
+      background: rgba(240, 192, 90, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .wp-list {
+      max-height: 310px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .wp-month {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--void);
+      padding: 8px 10px 4px;
+    }
+
+    .wp-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .wp-item:hover {
+      background: rgba(157, 107, 255, 0.12);
+      border-color: rgba(157, 107, 255, 0.35);
+    }
+
+    .wp-item.selected {
+      background: rgba(240, 192, 90, 0.14);
+      border-color: rgba(240, 192, 90, 0.5);
+    }
+
+    .wp-item.queued { opacity: 0.6; }
+
+    .wp-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .wp-item.selected .wp-item-top { color: var(--accent); }
+    .wp-item-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .wp-tag-cur {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(240, 192, 90, 0.2);
+      color: var(--accent);
+      border: 1px solid rgba(240, 192, 90, 0.45);
+      text-transform: uppercase;
+    }
+
+    .wp-tag-queued {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(166, 153, 190, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .wp-empty {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .live-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(240, 192, 90, 0.16) 0%, rgba(157, 107, 255, 0.14) 100%);
+      border: 1px solid rgba(240, 192, 90, 0.45);
+      color: #fff3d1;
+      font-size: 0.86rem;
+      padding: 10px 14px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
     }
 
     .sub {
@@ -135,10 +370,7 @@
       border: 1px solid rgba(240, 192, 90, 0.45);
     }
 
-    .badge-tooltip {
-      cursor: help;
-      position: relative;
-    }
+    .badge-tooltip { cursor: help; }
 
     .filter-bar {
       display: flex;
@@ -184,7 +416,7 @@
       text-decoration: line-through;
     }
 
-    .pill-reset {
+        .pill-reset {
       margin-left: auto;
       background: transparent;
       border: none;
@@ -220,7 +452,6 @@
       font-weight: 500;
     }
 
-    /* Centered flex layout so visible region cards automatically middle-align */
     .region-grid {
       display: flex;
       flex-wrap: wrap;
@@ -239,9 +470,7 @@
       animation: fadeInBox 0.2s ease;
     }
 
-    .box:hover {
-      border-color: rgba(240, 192, 90, 0.45);
-    }
+    .box:hover { border-color: rgba(240, 192, 90, 0.45); }
 
     .box.fading-out {
       opacity: 0;
@@ -250,20 +479,18 @@
     }
 
     @keyframes fadeInBox {
-      from {
-        opacity: 0;
-        transform: scale(0.94);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     @media (max-width: 760px) {
       .box {
         flex: 1 1 calc(50% - 12px);
         max-width: none;
+      }
+      .week-popover {
+        left: 0;
+        right: auto;
       }
     }
 
@@ -400,8 +627,29 @@
   <div class="card">
     <div class="top-bar">
       <h1>Retail WoW Raid Census</h1>
-      <select id="weekSelect"><option>Loading weeks...</option></select>
+      <div class="week-controls">
+        <button class="btn-current-week" id="goCurrentWeekBtn" type="button" style="display:none;">Go to Current Week</button>
+        <button class="week-trigger" id="weekTrigger" type="button">
+          <span id="weekTriggerLabel">Loading weeks...</span>
+          <span>▾</span>
+        </button>
+        <div class="week-popover" id="weekPopover">
+          <div class="wp-header">
+            <div class="wp-top-row">
+              <span class="wp-title">Select Raid Week</span>
+              <label class="wp-toggle">
+                <input type="checkbox" id="hideQueuedToggle" />
+                <span>Hide Queued</span>
+              </label>
+            </div>
+            <div class="wp-raids" id="raidFilterPills"></div>
+          </div>
+          <div class="wp-list" id="weekList"></div>
+        </div>
+      </div>
     </div>
+
+    <div id="currentWeekBanner"></div>
     <div class="sub" id="meta">Loading data...</div>
 
     <div class="filter-bar" id="regionFilterBar" style="display:none;">
@@ -418,7 +666,7 @@
     <div class="top-bar">
       <h2>Raid Scan Status &amp; Difficulty Breakdown</h2>
     </div>
-        <div id="raidScanNotice"></div>
+    <div id="raidScanNotice"></div>
     <div style="overflow-x:auto;">
       <table>
         <thead>
@@ -460,9 +708,16 @@
       <button class="btn-action" id="toggleServersBtn" type="button">Show All</button>
     </div>
   </div>
-
   <script>
+    let allWeeks = [];
+    let selectedWeekId = null;
+    let currentWeekId = null;
+    let selectedRaidFilter = "ALL";
+    let hideQueued = false;
+
     let rawData = null;
+    let lastUpdatedStamp = null;
+    let isWeekComplete = false;
     let excludedRegions = new Set();
     let showAllServers = false;
 
@@ -480,6 +735,137 @@
         return serverLabel.slice(open + 1, close).trim();
       }
       return null;
+    }
+
+    function getMonthGroupLabel(weekLabel) {
+      const monthMatch = weekLabel.match(/^([A-Za-z]+)/);
+      const yearMatch = weekLabel.match(/(\d{4})/);
+      const monthNames = {
+        Jan: "January", Feb: "February", Mar: "March", Apr: "April",
+        May: "May", Jun: "June", Jul: "July", Aug: "August",
+        Sep: "September", Oct: "October", Nov: "November", Dec: "December"
+      };
+      const fullMonth = monthMatch ? (monthNames[monthMatch[1]] || monthMatch[1]) : "Weeks";
+      const year = yearMatch ? " " + yearMatch[1] : "";
+      return fullMonth + year;
+    }
+
+    function detectCurrentWeek(weeks) {
+      const now = new Date();
+      const monthIdx = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+
+      for (const w of weeks) {
+        const m = w.label.match(/^([A-Za-z]+)\s+(\d+)\s*[–-]\s*([A-Za-z]+)\s+(\d+),\s*(\d{4})/);
+        if (m) {
+          const endYear = parseInt(m[5], 10);
+          const sMonth = monthIdx[m[1]];
+          const eMonth = monthIdx[m[3]];
+          const startYear = (sMonth === 11 && eMonth === 0) ? endYear - 1 : endYear;
+          const start = new Date(startYear, sMonth, parseInt(m[2], 10), 0, 0, 0);
+          const end = new Date(endYear, eMonth, parseInt(m[4], 10), 23, 59, 59);
+          if (now >= start && now <= end) return w.id;
+        }
+      }
+      const latestActive = weeks.find(w => w.raids && w.raids.length > 0);
+      return latestActive ? latestActive.id : (weeks[0] ? weeks[0].id : null);
+    }
+
+    function renderWeekPicker() {
+      const triggerLabel = document.getElementById("weekTriggerLabel");
+      const goBtn = document.getElementById("goCurrentWeekBtn");
+      const raidPillsEl = document.getElementById("raidFilterPills");
+      const listEl = document.getElementById("weekList");
+
+      const activeWeekObj = allWeeks.find(w => w.id === selectedWeekId);
+      if (activeWeekObj) {
+        triggerLabel.textContent = "📅 " + activeWeekObj.label;
+      }
+
+      if (currentWeekId) {
+        goBtn.style.display = "inline-block";
+        goBtn.disabled = (selectedWeekId === currentWeekId);
+        goBtn.textContent = (selectedWeekId === currentWeekId) ? "✓ Current Week" : "Go to Current Week";
+      }
+
+      const raidSet = new Set();
+      allWeeks.forEach(w => (w.raids || []).forEach(r => raidSet.add(r)));
+      raidPillsEl.innerHTML = "";
+
+      const allPill = el("button", "raid-pill" + (selectedRaidFilter === "ALL" ? " active" : ""), "All Raids");
+      allPill.type = "button";
+      allPill.addEventListener("click", () => {
+        selectedRaidFilter = "ALL";
+        renderWeekPicker();
+      });
+      raidPillsEl.appendChild(allPill);
+
+      raidSet.forEach(raidName => {
+        const pill = el("button", "raid-pill" + (selectedRaidFilter === raidName ? " active" : ""), raidName);
+        pill.type = "button";
+        pill.addEventListener("click", () => {
+          selectedRaidFilter = raidName;
+          renderWeekPicker();
+        });
+        raidPillsEl.appendChild(pill);
+      });
+
+      const visibleWeeks = allWeeks.filter(w => {
+        const hasData = w.raids && w.raids.length > 0;
+        if (hideQueued && !hasData) return false;
+        if (selectedRaidFilter !== "ALL") {
+          if (!w.raids || !w.raids.includes(selectedRaidFilter)) return false;
+        }
+        return true;
+      });
+
+      listEl.innerHTML = "";
+      if (visibleWeeks.length === 0) {
+        listEl.appendChild(el("div", "wp-empty", "No weeks match the current filters."));
+        return;
+      }
+
+      let lastMonth = null;
+      visibleWeeks.forEach(w => {
+        const monthTitle = getMonthGroupLabel(w.label);
+        if (monthTitle !== lastMonth) {
+          listEl.appendChild(el("div", "wp-month", monthTitle));
+          lastMonth = monthTitle;
+        }
+
+        const hasData = w.raids && w.raids.length > 0;
+        const isCurrent = w.id === currentWeekId;
+        const isSelected = w.id === selectedWeekId;
+
+        const item = el("button", "wp-item" + (isSelected ? " selected" : "") + (!hasData ? " queued" : ""));
+        item.type = "button";
+
+        const top = el("div", "wp-item-top");
+        top.appendChild(el("span", "", w.label));
+
+        if (isCurrent) {
+          top.appendChild(el("span", "wp-tag-cur", "Current"));
+        } else if (!hasData) {
+          top.appendChild(el("span", "wp-tag-queued", "Queued"));
+        }
+        item.appendChild(top);
+
+        const subText = hasData ? w.raids.join(" • ") : "Waiting for scan window";
+        item.appendChild(el("div", "wp-item-sub", subText));
+
+        item.addEventListener("click", () => {
+          closeWeekPopover();
+          if (w.id !== selectedWeekId) {
+            loadWeek(w.id, false);
+          }
+        });
+
+        listEl.appendChild(item);
+      });
+    }
+
+    function closeWeekPopover() {
+      document.getElementById("weekPopover").classList.remove("open");
+      document.getElementById("weekTrigger").classList.remove("open");
     }
 
     function toggleRegion(reg) {
@@ -598,17 +984,16 @@
 
       rawData.raids.forEach(r => {
         const tr = document.createElement("tr");
-
         const nameTd = document.createElement("td");
         nameTd.appendChild(el("strong", "", r.name));
         tr.appendChild(nameTd);
 
         const statusTd = document.createElement("td");
         const rawStatus = r.phase || (r.done ? "Done" : "Scanning...");
-        const displayStatus = rawStatus.replace(/^Chars\s+/i, "");
+        const displayStatus = rawStatus.replace("Chars ", "").replace("chars ", "");
         const badge = el("span", "badge " + (r.done ? "badge-done" : "badge-prog"), displayStatus);
 
-        if (/w\.\d+\/\d+\s+p\.\d+/i.test(rawStatus)) {
+        if (rawStatus.includes("w.") && rawStatus.includes("p.")) {
           badge.classList.add("badge-tooltip");
           badge.title = "The amount of windows left, and page it is currently on";
         }
@@ -695,12 +1080,45 @@
       renderServers();
     }
 
-        function loadWeek(weekId) {
+    function renderCurrentWeekBanner(isCurrent, isDone) {
+      const bannerHost = document.getElementById("currentWeekBanner");
+      bannerHost.innerHTML = "";
+      if (isCurrent && !isDone) {
+        const banner = el("div", "live-banner");
+        banner.appendChild(el("span", "live-dot"));
+        const msg = document.createElement("span");
+        msg.appendChild(el("strong", "", "Data is still being collected for this week"));
+        msg.appendChild(document.createTextNode(" — refreshes automatically in the background."));
+        banner.appendChild(msg);
+        bannerHost.appendChild(banner);
+      }
+    }
+
+    function loadWeek(weekId, isSilentRefresh = false) {
+      const weekChanged = (selectedWeekId !== weekId);
+      selectedWeekId = weekId;
+      if (weekChanged) {
+        lastUpdatedStamp = null;
+        isWeekComplete = false;
+        renderWeekPicker();
+      }
+
+      const isCurrent = (weekId === currentWeekId);
+
       fetch("data/" + weekId + ".json?t=" + Date.now())
         .then(r => r.json())
         .then(data => {
+          if (isSilentRefresh && rawData && data.updatedAt === lastUpdatedStamp && data.status === rawData.status) {
+            return;
+          }
+
           rawData = data;
+          lastUpdatedStamp = data.updatedAt;
           const isDone = data.status === "Complete" || data.status.startsWith("Totals Complete");
+          isWeekComplete = (data.status === "Complete");
+
+          renderCurrentWeekBanner(isCurrent, isDone);
+
           const meta = document.getElementById("meta");
           meta.innerHTML = "";
 
@@ -714,7 +1132,10 @@
           updateDashboard();
         })
         .catch(() => {
+          if (isSilentRefresh) return;
           rawData = null;
+          isWeekComplete = false;
+          renderCurrentWeekBanner(isCurrent, false);
           document.getElementById("meta").textContent = "This week is queued to scan next—check back after the next hourly run!";
           document.getElementById("regionFilterBar").style.display = "none";
           document.getElementById("heroContainer").innerHTML = "";
@@ -725,28 +1146,55 @@
         });
     }
 
-    fetch("data/weeks.json?t=" + Date.now())
-      .then(r => r.json())
-      .then(weeks => {
-        const sel = document.getElementById("weekSelect");
-        sel.innerHTML = "";
-        weeks.forEach(w => {
-          const raidTag = w.raids && w.raids.length ? " (" + w.raids.join(", ") + ")" : "";
-          const opt = el("option", "", w.label + raidTag);
-          opt.value = w.id;
-          sel.appendChild(opt);
+    function fetchWeeksIndex(isSilent = false) {
+      fetch("data/weeks.json?t=" + Date.now())
+        .then(r => r.json())
+        .then(weeks => {
+          allWeeks = weeks;
+          currentWeekId = detectCurrentWeek(weeks);
+          if (!isSilent) {
+            const initialId = currentWeekId || (weeks[0] && weeks[0].id);
+            if (initialId) loadWeek(initialId, false);
+          } else {
+            renderWeekPicker();
+          }
+        })
+        .catch(() => {
+          if (!isSilent) {
+            document.getElementById("weekTriggerLabel").textContent = "No weeks yet";
+            document.getElementById("meta").textContent = "Waiting for the next hourly GitHub Action run to generate data/weeks.json...";
+          }
         });
+    }
 
-        const firstReady = weeks.find(w => w.raids && w.raids.length > 0) || weeks.at(0);
-        if (firstReady) {
-          sel.value = firstReady.id;
-          loadWeek(firstReady.id);
-        }
-        sel.addEventListener("change", e => loadWeek(e.target.value));
-      })
-      .catch(() => {
-        document.getElementById("meta").textContent = "Waiting for the next hourly GitHub Action run to generate data/weeks.json...";
-      });
+    document.getElementById("weekTrigger").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById("weekPopover");
+      const trig = document.getElementById("weekTrigger");
+      const opening = !pop.classList.contains("open");
+      pop.classList.toggle("open", opening);
+      trig.classList.toggle("open", opening);
+    });
+
+    document.getElementById("weekPopover").addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener("click", () => {
+      closeWeekPopover();
+    });
+
+    document.getElementById("hideQueuedToggle").addEventListener("change", (e) => {
+      hideQueued = e.target.checked;
+      renderWeekPicker();
+    });
+
+    document.getElementById("goCurrentWeekBtn").addEventListener("click", () => {
+      if (currentWeekId && selectedWeekId !== currentWeekId) {
+        closeWeekPopover();
+        loadWeek(currentWeekId, false);
+      }
+    });
 
     document.getElementById("search").addEventListener("input", () => {
       renderServers();
@@ -761,6 +1209,21 @@
       excludedRegions.clear();
       updateDashboard();
     });
+
+    setInterval(() => {
+      if (document.hidden || !selectedWeekId || isWeekComplete) return;
+      loadWeek(selectedWeekId, true);
+      fetchWeeksIndex(true);
+    }, 60000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && selectedWeekId && !isWeekComplete) {
+        loadWeek(selectedWeekId, true);
+        fetchWeeksIndex(true);
+      }
+    });
+
+    fetchWeeksIndex(false);
   </script>
 </body>
 </html>
