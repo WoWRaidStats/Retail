@@ -1094,12 +1094,27 @@
       }
     }
 
+    function getWeekFromHash() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/week=([^&]+)/);
+      return match ? decodeURIComponent(match[1]) : null;
+    }
+
+    function setWeekHash(weekId) {
+      if (weekId === currentWeekId) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } else {
+        history.replaceState(null, "", "#week=" + encodeURIComponent(weekId));
+      }
+    }
+
     function loadWeek(weekId, isSilentRefresh = false) {
       const weekChanged = (selectedWeekId !== weekId);
       selectedWeekId = weekId;
       if (weekChanged) {
         lastUpdatedStamp = null;
         isWeekComplete = false;
+        setWeekHash(weekId);
         renderWeekPicker();
       }
 
@@ -1153,7 +1168,9 @@
           allWeeks = weeks;
           currentWeekId = detectCurrentWeek(weeks);
           if (!isSilent) {
-            const initialId = currentWeekId || (weeks[0] && weeks[0].id);
+            const hashWeekId = getWeekFromHash();
+            const validHashWeek = hashWeekId && weeks.some(w => w.id === hashWeekId) ? hashWeekId : null;
+            const initialId = validHashWeek || currentWeekId || (weeks[0] && weeks[0].id);
             if (initialId) loadWeek(initialId, false);
           } else {
             renderWeekPicker();
@@ -1166,6 +1183,7 @@
           }
         });
     }
+
 
     document.getElementById("weekTrigger").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1227,4 +1245,4 @@
   </script>
 </body>
 </html>
-<!-- Made by Claude since im not good at html :(  --!>
+<!-- Made by Claude since im not good at html :(  -->
