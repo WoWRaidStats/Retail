@@ -14,16 +14,17 @@ TOKEN_URL = BASE_HOST + "/oauth/token"
 API_URL = BASE_HOST + "/api/v2/client"
 
 DIFF_MAP = {1: "LFR", 3: "Normal", 4: "Heroic", 5: "Mythic"}
-EPOCH_START = datetime(2026, 12, 15, 0, 0, 0, tzinfo=timezone.utc)
+# Aligned to Tuesday 15:00 UTC (NA Retail weekly reset)
+EPOCH_START = datetime(2026, 12, 15, 15, 0, 0, tzinfo=timezone.utc)
 CHUNK_MS = 12 * 60 * 60 * 1000       # Start with 12-hour windows
-MIN_CHUNK_MS = 60 * 60 * 1000        # Safety floor: 1 hour (12h -> 6h -> 3h -> 1.5h)
+MIN_CHUNK_MS = 15 * 60 * 1000        # Safety floor: 15 minutes (12h -> 6h -> 3h -> 1.5h -> 45m -> 22.5m)
+GRACE_PERIOD_HOURS = 47              # Locks Thursday at 14:00 UTC (7:00 AM MST / Phoenix time)
 DATA_DIR = "data"
 STATE_DIR = "state"
 LEGACY_STATE = "scan_state.json"
 
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(STATE_DIR, exist_ok=True)
-
 
 def build_week_windows(start_ms, end_ms):
     windows = []
@@ -34,7 +35,6 @@ def build_week_windows(start_ms, end_ms):
         cur += CHUNK_MS
     return windows
 
-
 def get_token():
     auth = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
     req = urllib.request.Request(
@@ -44,7 +44,6 @@ def get_token():
     )
     with urllib.request.urlopen(req) as resp:
         return json.loads(resp.read().decode())["access_token"]
-
 
 def gql_query(token, query, variables=None):
     payload = json.dumps({"query": query, "variables": variables or {}}).encode()
@@ -63,15 +62,13 @@ def gql_query(token, query, variables=None):
         if e.code == 429:
             return {"errors": ["Rate limited (429) — waiting for hourly reset"]}
         raise
-
-
 def get_all_weeks():
     now = datetime.now(timezone.utc)
     weeks = []
     cur = EPOCH_START
     while cur <= now:
-        w_end = cur + timedelta(days=6, hours=23, minutes=59, seconds=59)
-        is_past = now > (w_end + timedelta(hours=6))
+        w_end = cur + timedelta(days=7) - timedelta(seconds=1)
+        is_past = now > (w_end + timedelta(hours=GRACE_PERIOD_HOURS))
         start_ms = int(cur.timestamp() * 1000)
         end_ms = int(w_end.timestamp() * 1000)
         label = f"{cur.strftime('%b %d')} – {(cur + timedelta(days=6)).strftime('%b %d, %Y')}"
@@ -86,7 +83,6 @@ def get_all_weeks():
         })
         cur += timedelta(days=7)
     return weeks
-
 
 def normalize_zone_state(zdata, week):
     if "char_windows" not in zdata:
@@ -109,11 +105,11 @@ def normalize_zone_state(zdata, week):
     zdata.setdefault("last_page", 0)
     zdata.setdefault("chars_done", False)
     zdata.setdefault("diffs_done", False)
+    zdata.setdefault("truncated", False)
     zdata.setdefault("done", zdata["chars_done"] and zdata["diffs_done"])
     zdata.setdefault("unique", list())
     for d in ["LFR", "Normal", "Heroic", "Mythic"]:
         zdata.setdefault(d, list())
-
 
 def migrate_legacy_state():
     first_state_path = os.path.join(STATE_DIR, "2026-12-15.json")
@@ -121,7 +117,7 @@ def migrate_legacy_state():
         with open(LEGACY_STATE, "r") as f:
             old = json.load(f)
         w_start = int(EPOCH_START.timestamp() * 1000)
-        w_end = int((EPOCH_START + timedelta(days=6, hours=23, minutes=59, seconds=59)).timestamp() * 1000)
+        w_end = int((EPOCH_START + timedelta(days=7) - timedelta(seconds=1)).timestamp() * 1000)
         dummy_week = {"start_ms": w_start, "end_ms": w_end}
 
         clean_zones = {}
@@ -144,11 +140,10 @@ def migrate_legacy_state():
                 json.dump({
                     "chars_completed": chars_all_done,
                     "completed": chars_all_done and diffs_all_done,
+                    "backfill_v2_done": False,
                     "zones": clean_zones
                 }, f)
-
-
-def write_week_dashboard(week, w_state):
+def write_week_dashboard(week, w_state, now_ms):
     grand_unique = set()
     grand_regions = {}
     grand_servers = {}
@@ -177,6 +172,7 @@ def write_week_dashboard(week, w_state):
             "done": c_done and d_done,
             "charsDone": c_done,
             "diffsDone": d_done,
+            "truncated": z_data.get("truncated", False),
             "phase": phase,
             "pagesScanned": z_data.get("total_pages_scanned", 0),
             "lastPage": z_data.get("last_page", 0),
@@ -195,8 +191,12 @@ def write_week_dashboard(week, w_state):
                 label = f"{srv.replace('-', ' ').title()} ({reg})"
                 grand_servers[label] = grand_servers.get(label, 0) + 1
 
-    if w_state.get("completed"):
+    if w_state.get("completed") and w_state.get("backfill_v2_done"):
         status_text = "Complete"
+    elif week["is_past"] and not w_state.get("backfill_v2_done"):
+        status_text = "Final Audit (verifying 15m split & late uploads)"
+    elif not week["is_past"] and now_ms > week["end_ms"]:
+        status_text = "Grace Period (catching late uploads hourly)"
     elif not week["is_past"]:
         status_text = "Active Week (updates hourly)"
     elif w_state.get("chars_completed"):
@@ -217,8 +217,7 @@ def write_week_dashboard(week, w_state):
     with open(os.path.join(DATA_DIR, f"{week['id']}.json"), "w") as f:
         json.dump(output, f, indent=2)
 
-
-def rebuild_all_existing(weeks):
+def rebuild_all_existing(weeks, now_ms):
     weeks_index = []
     for w in reversed(weeks):
         s_path = os.path.join(STATE_DIR, f"{w['id']}.json")
@@ -229,9 +228,9 @@ def rebuild_all_existing(weeks):
                 st = json.load(f)
             for zdata in st.get("zones", {}).values():
                 normalize_zone_state(zdata, w)
-            done = st.get("completed", False)
+            done = st.get("completed", False) and st.get("backfill_v2_done", False)
             raids_names = [z["name"] for z in st.get("zones", {}).values()]
-            write_week_dashboard(w, st)
+            write_week_dashboard(w, st, now_ms)
         entry = {
             "id": w["id"],
             "label": w["label"],
@@ -242,8 +241,10 @@ def rebuild_all_existing(weeks):
         weeks_index.append(entry)
     with open(os.path.join(DATA_DIR, "weeks.json"), "w") as f:
         json.dump(weeks_index, f, indent=2)
+
 migrate_legacy_state()
 weeks = get_all_weeks()
+now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
 
 token = get_token()
 
@@ -272,7 +273,6 @@ for exp in zones_data["data"]["worldData"]["expansions"]:
 
 valid_zone_ids = {str(z["id"]) for z in venomous_abyss_zones}
 
-
 def purge_other_raids(weeks_list):
     for w in weeks_list:
         s_path = os.path.join(STATE_DIR, f"{w['id']}.json")
@@ -294,14 +294,11 @@ def purge_other_raids(weeks_list):
             with open(s_path, "w") as f:
                 json.dump(st, f)
 
-
 purge_other_raids(weeks)
-rebuild_all_existing(weeks)
-
+rebuild_all_existing(weeks, now_ms)
 
 def get_zones_for_week(week):
     return venomous_abyss_zones
-
 
 def ensure_week_state(week):
     s_path = os.path.join(STATE_DIR, f"{week['id']}.json")
@@ -309,9 +306,16 @@ def ensure_week_state(week):
         with open(s_path, "r") as f:
             w_state = json.load(f)
     else:
-        w_state = {"chars_completed": False, "completed": False, "zones": dict()}
+        w_state = {
+            "chars_completed": False,
+            "completed": False,
+            "backfill_v2_done": not week["is_past"],
+            "zones": dict()
+        }
 
     w_state.setdefault("chars_completed", w_state.get("completed", False))
+    w_state.setdefault("backfill_v2_done", False)
+
     if not w_state["zones"]:
         for z in get_zones_for_week(week):
             w_state["zones"][str(z["id"])] = {
@@ -326,6 +330,7 @@ def ensure_week_state(week):
                 "last_page": 0,
                 "chars_done": False,
                 "diffs_done": False,
+                "truncated": False,
                 "done": False,
                 "unique": list(),
                 "LFR": list(),
@@ -333,11 +338,32 @@ def ensure_week_state(week):
                 "Heroic": list(),
                 "Mythic": list()
             }
+
     for z_data in w_state["zones"].values():
         normalize_zone_state(z_data, week)
+
+    # One-time audit trigger: if an older past week hasn't been verified under v2 (15m floor + 15:00 UTC),
+    # reset its window cursors (while keeping all saved character sets) so it re-verifies once and locks.
+    if week["is_past"] and not w_state.get("backfill_v2_done", False) and not w_state.get("v2_audit_queued", False):
+        w_state["chars_completed"] = False
+        w_state["completed"] = False
+        w_state["v2_audit_queued"] = True
+        for z_data in w_state["zones"].values():
+            z_data["char_windows"] = build_week_windows(week["start_ms"], week["end_ms"])
+            z_data["char_win"] = 0
+            z_data["next_page"] = 1
+            z_data["chars_done"] = False
+
+            z_data["diff_windows"] = build_week_windows(week["start_ms"], week["end_ms"])
+            z_data["diff_win"] = 0
+            z_data["diff_page"] = 1
+            z_data["diffs_done"] = False
+            z_data["truncated"] = False
+            z_data["done"] = False
+        with open(s_path, "w") as f:
+            json.dump(w_state, f)
+
     return s_path, w_state
-
-
 def split_window_in_place(windows_list, idx):
     win_start, win_end = windows_list[idx]
     span = win_end - win_start
@@ -347,6 +373,19 @@ def split_window_in_place(windows_list, idx):
     windows_list[idx:idx + 1] = [[win_start, mid], [mid + 1, win_end]]
     return True
 
+def get_rewind_index(wins, week, current_now_ms):
+    if current_now_ms > week["end_ms"]:
+        # Week ended, but still inside the 47h grace period: re-check the final 47h of the raid week
+        grace_cutoff = week["end_ms"] - (GRACE_PERIOD_HOURS * 60 * 60 * 1000)
+        return next(
+            (i for i, (ws, we) in enumerate(wins) if we >= grace_cutoff),
+            0
+        )
+    # Active week: rewind to the currently live time window
+    return next(
+        (i for i, (ws, we) in enumerate(wins) if ws <= current_now_ms <= we),
+        len(wins) - 1
+    )
 
 fast_chars_q = """
 query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
@@ -394,9 +433,8 @@ query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
 """
 
 hit_limit = False
-now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
 
-# PASS 1: Scan unique characters oldest week -> newest week with 12h -> 6h -> 3h auto-split
+# PASS 1: Scan unique characters oldest week -> newest week with cascading auto-split
 for week in weeks:
     s_path, w_state = ensure_week_state(week)
 
@@ -405,13 +443,10 @@ for week in weeks:
         w_state["completed"] = False
         for z_data in w_state["zones"].values():
             wins = z_data["char_windows"]
-            cur_idx = next(
-                (i for i, (ws, we) in enumerate(wins) if ws <= now_ms <= we),
-                len(wins) - 1
-            )
+            target_idx = get_rewind_index(wins, week, now_ms)
             z_data["chars_done"] = False
-            if z_data["char_win"] > cur_idx:
-                z_data["char_win"] = cur_idx
+            if z_data["char_win"] > target_idx:
+                z_data["char_win"] = target_idx
                 z_data["next_page"] = 1
 
     if w_state["chars_completed"]:
@@ -431,6 +466,7 @@ for week in weeks:
                 break
 
             page = z_data["next_page"]
+            reached_live_edge = False
 
             while True:
                 res = gql_query(token, fast_chars_q, {
@@ -462,6 +498,9 @@ for week in weeks:
                     if split_window_in_place(wins, idx):
                         z_data["next_page"] = 1
                         break
+                    else:
+                        print(f"WARNING: Chars window {win_start}-{win_end} hit MIN_CHUNK_MS at page 25!")
+                        z_data["truncated"] = True
 
                 if not rep_block["has_more_pages"] or page >= 25:
                     if win_end < now_ms:
@@ -469,7 +508,7 @@ for week in weeks:
                         z_data["next_page"] = 1
                     else:
                         z_data["next_page"] = 1
-                        hit_limit = True
+                        reached_live_edge = True
                     break
 
                 page += 1
@@ -481,12 +520,15 @@ for week in weeks:
 
                 time.sleep(0.25)
 
+            if reached_live_edge:
+                break
+
         if z_data["char_win"] >= len(wins):
             z_data["chars_done"] = True
 
         with open(s_path, "w") as f:
             json.dump(w_state, f)
-        write_week_dashboard(week, w_state)
+        write_week_dashboard(week, w_state, now_ms)
         if hit_limit:
             break
 
@@ -494,12 +536,11 @@ for week in weeks:
         w_state["chars_completed"] = True
         with open(s_path, "w") as f:
             json.dump(w_state, f)
-        write_week_dashboard(week, w_state)
+        write_week_dashboard(week, w_state, now_ms)
 
     if hit_limit:
         break
-
-# PASS 2: Backfill difficulties oldest week -> newest week with 12h -> 6h -> 3h auto-split
+# PASS 2: Backfill difficulties oldest week -> newest week with cascading auto-split
 if not hit_limit:
     for week in weeks:
         s_path, w_state = ensure_week_state(week)
@@ -507,13 +548,10 @@ if not hit_limit:
         if not week["is_past"]:
             for z_data in w_state["zones"].values():
                 wins = z_data["diff_windows"]
-                cur_idx = next(
-                    (i for i, (ws, we) in enumerate(wins) if ws <= now_ms <= we),
-                    len(wins) - 1
-                )
+                target_idx = get_rewind_index(wins, week, now_ms)
                 z_data["diffs_done"] = False
-                if z_data["diff_win"] > cur_idx:
-                    z_data["diff_win"] = cur_idx
+                if z_data["diff_win"] > target_idx:
+                    z_data["diff_win"] = target_idx
                     z_data["diff_page"] = 1
 
         if w_state.get("completed"):
@@ -534,6 +572,7 @@ if not hit_limit:
                     break
 
                 page = z_data["diff_page"]
+                reached_live_edge = False
 
                 while True:
                     res = gql_query(token, diff_backfill_q, {
@@ -576,6 +615,9 @@ if not hit_limit:
                         if split_window_in_place(wins, idx):
                             z_data["diff_page"] = 1
                             break
+                        else:
+                            print(f"WARNING: Diffs window {win_start}-{win_end} hit MIN_CHUNK_MS at page 25!")
+                            z_data["truncated"] = True
 
                     if not rep_block["has_more_pages"] or page >= 25:
                         if win_end < now_ms:
@@ -583,7 +625,7 @@ if not hit_limit:
                             z_data["diff_page"] = 1
                         else:
                             z_data["diff_page"] = 1
-                            hit_limit = True
+                            reached_live_edge = True
                         break
 
                     page += 1
@@ -595,24 +637,28 @@ if not hit_limit:
 
                     time.sleep(0.35)
 
+                if reached_live_edge:
+                    break
+
             if z_data["diff_win"] >= len(wins):
                 z_data["diffs_done"] = True
                 z_data["done"] = True
 
             with open(s_path, "w") as f:
                 json.dump(w_state, f)
-            write_week_dashboard(week, w_state)
+            write_week_dashboard(week, w_state, now_ms)
             if hit_limit:
                 break
 
         if all(z["chars_done"] and z["diffs_done"] for z in w_state["zones"].values()) and len(w_state["zones"]) > 0 and week["is_past"]:
             w_state["completed"] = True
+            w_state["backfill_v2_done"] = True
             with open(s_path, "w") as f:
                 json.dump(w_state, f)
-            write_week_dashboard(week, w_state)
+            write_week_dashboard(week, w_state, now_ms)
 
         if hit_limit:
             break
 
 # Rebuild master weeks.json index after run
-rebuild_all_existing(weeks)
+rebuild_all_existing(weeks, now_ms)
