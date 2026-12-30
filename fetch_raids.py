@@ -146,6 +146,8 @@ def migrate_legacy_state():
                     "completed": chars_all_done and diffs_all_done,
                     "zones": clean_zones
                 }, f)
+
+
 def write_week_dashboard(week, w_state):
     grand_unique = set()
     grand_regions = {}
@@ -240,11 +242,8 @@ def rebuild_all_existing(weeks):
         weeks_index.append(entry)
     with open(os.path.join(DATA_DIR, "weeks.json"), "w") as f:
         json.dump(weeks_index, f, indent=2)
-
-
 migrate_legacy_state()
 weeks = get_all_weeks()
-rebuild_all_existing(weeks)
 
 token = get_token()
 
@@ -263,19 +262,45 @@ if "errors" in zones_data:
     print("API paused:", zones_data["errors"])
     exit(0)
 
-latest_exp = zones_data["data"]["worldData"]["expansions"][-1]
-live_raids = [
-    z for z in latest_exp["zones"]
-    if not any(bad in z["name"].lower() for bad in ["(ptr)", "complete raid", "mythic+", "dungeon"])
-]
+# Strictly match ONLY "The Venomous Abyss" (excluding PTR / Complete Raid variants)
+venomous_abyss_zones = []
+for exp in zones_data["data"]["worldData"]["expansions"]:
+    for z in exp["zones"]:
+        z_lower = z["name"].lower()
+        if "venomous abyss" in z_lower and "(ptr)" not in z_lower and "complete raid" not in z_lower:
+            venomous_abyss_zones.append(z)
+
+valid_zone_ids = {str(z["id"]) for z in venomous_abyss_zones}
+
+
+def purge_other_raids(weeks_list):
+    for w in weeks_list:
+        s_path = os.path.join(STATE_DIR, f"{w['id']}.json")
+        if not os.path.exists(s_path):
+            continue
+        with open(s_path, "r") as f:
+            st = json.load(f)
+
+        zones = st.get("zones", {})
+        cleaned = {
+            zid: zdata for zid, zdata in zones.items()
+            if zid in valid_zone_ids
+        }
+
+        if len(cleaned) != len(zones):
+            st["zones"] = cleaned
+            st["chars_completed"] = bool(cleaned) and all(z.get("chars_done") for z in cleaned.values())
+            st["completed"] = bool(cleaned) and all(z.get("chars_done") and z.get("diffs_done") for z in cleaned.values())
+            with open(s_path, "w") as f:
+                json.dump(st, f)
+
+
+purge_other_raids(weeks)
+rebuild_all_existing(weeks)
 
 
 def get_zones_for_week(week):
-    if week["start_dt"] < datetime(2027, 2, 1, 0, 0, 0, tzinfo=timezone.utc):
-        va = [z for z in live_raids if "venomous abyss" in z["name"].lower()]
-        if va:
-            return va
-    return [live_raids[-1]] if live_raids else list()
+    return venomous_abyss_zones
 
 
 def ensure_week_state(week):
@@ -321,6 +346,8 @@ def split_window_in_place(windows_list, idx):
     mid = win_start + (span // 2)
     windows_list[idx:idx + 1] = [[win_start, mid], [mid + 1, win_end]]
     return True
+
+
 fast_chars_q = """
 query($zoneID: Int, $startTime: Float, $endTime: Float, $page: Int) {
   reportData {
@@ -523,7 +550,6 @@ if not hit_limit:
                     rep_block = res["data"]["reportData"]["reports"]
                     rate = res["data"]["rateLimitData"]
                     z_data["total_pages_scanned"] = z_data.get("total_pages_scanned", 0) + 1
-
                     for report in rep_block["data"]:
                         chars = report.get("rankedCharacters") or list()
                         if not chars:
