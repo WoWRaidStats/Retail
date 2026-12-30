@@ -4,19 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Retail WoW Weekly Raid Census</title>
+  <!-- Save your first image (Arator / Light-infused elf) as favicon.png in the same folder -->
+  <link rel="icon" type="image/png" href="favicon.png" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131924;
-      --card-inner: #0d121b;
-      --border: #263042;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --gold: #e3b341;
+      /* WoW: Midnight — Void Indigo, Twilight Obsidian & Sunwell Gold */
+      --bg: #08060e;
+      --card: rgba(18, 13, 30, 0.86);
+      --card-inner: rgba(11, 8, 20, 0.82);
+      --border: #332452;
+      --text: #f3effa;
+      --muted: #a699be;
+      --accent: #f0c05a;
+      --void: #9d6bff;
+      --gold: #f0c05a;
       --lfr: #1eff00;
       --normal: #0070dd;
-      --heroic: #a335ee;
+      --heroic: #c06cff;
       --mythic: #ff8000;
     }
 
@@ -24,7 +28,14 @@
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      /* Save your second image (Silvermoon City) as bg.jpg in the same folder */
+      background-image:
+        linear-gradient(180deg, rgba(8, 6, 14, 0.72) 0%, rgba(10, 7, 18, 0.88) 60%, rgba(8, 6, 14, 0.95) 100%),
+        url("bg.jpg");
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
       color: var(--text);
       max-width: 980px;
       margin: 32px auto;
@@ -34,11 +45,13 @@
 
     .card {
       background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 24px;
       margin-bottom: 22px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(157, 107, 255, 0.12);
     }
 
     .top-bar {
@@ -54,11 +67,15 @@
       margin: 0;
       font-size: 1.6rem;
       letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff6df 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     h2 {
       margin: 0;
       font-size: 1.15rem;
+      color: #f7f2ff;
     }
 
     select, .btn-action {
@@ -79,7 +96,7 @@
     }
 
     .sub {
-      color: #8b949e;
+      color: var(--muted);
       font-size: 0.9rem;
       display: flex;
       flex-wrap: wrap;
@@ -99,15 +116,20 @@
     }
 
     .badge-done {
-      background: rgba(31, 111, 235, 0.18);
-      color: #58a6ff;
-      border: 1px solid rgba(88, 166, 255, 0.45);
+      background: rgba(157, 107, 255, 0.18);
+      color: #cbb0ff;
+      border: 1px solid rgba(157, 107, 255, 0.45);
     }
 
     .badge-prog {
-      background: rgba(210, 153, 34, 0.18);
+      background: rgba(240, 192, 90, 0.16);
       color: var(--gold);
-      border: 1px solid rgba(227, 179, 65, 0.45);
+      border: 1px solid rgba(240, 192, 90, 0.45);
+    }
+
+    .badge-tooltip {
+      cursor: help;
+      position: relative;
     }
 
     .filter-bar {
@@ -130,7 +152,7 @@
     }
 
     .reg-pill {
-      background: #1b2332;
+      background: #1b132b;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -144,9 +166,9 @@
     .reg-pill:hover { border-color: var(--accent); }
 
     .reg-pill.active {
-      background: rgba(88, 166, 255, 0.18);
+      background: rgba(240, 192, 90, 0.16);
       border-color: var(--accent);
-      color: #fff;
+      color: #fff8e7;
     }
 
     .reg-pill.excluded {
@@ -167,8 +189,8 @@
     .pill-reset:hover { text-decoration: underline; }
 
     .hero-box {
-      background: linear-gradient(135deg, #101827 0%, #0d121b 100%);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(34, 21, 58, 0.85) 0%, rgba(13, 9, 24, 0.9) 100%);
+      border: 1px solid rgba(240, 192, 90, 0.3);
       border-radius: 10px;
       padding: 18px 20px;
       margin-bottom: 14px;
@@ -180,6 +202,7 @@
       color: var(--accent);
       letter-spacing: -0.02em;
       line-height: 1.1;
+      text-shadow: 0 0 20px rgba(240, 192, 90, 0.25);
     }
 
     .hero-lbl {
@@ -189,25 +212,52 @@
       font-weight: 500;
     }
 
+    /* Centered flex layout so visible region cards automatically middle-align */
     .region-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 12px;
     }
 
-    @media (max-width: 760px) {
-      .region-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
     .box {
+      flex: 1 1 165px;
+      max-width: 220px;
       background: var(--card-inner);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease;
+      animation: fadeInBox 0.22s ease;
     }
 
-    .box.dimmed { opacity: 0.35; }
+    .box:hover {
+      border-color: rgba(240, 192, 90, 0.45);
+    }
+
+    .box.fading-out {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+    }
+
+    @keyframes fadeInBox {
+      from {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .box {
+        flex: 1 1 calc(50% - 12px);
+        max-width: none;
+      }
+    }
 
     .box-top {
       display: flex;
@@ -237,7 +287,7 @@
 
     .mini-bar {
       height: 4px;
-      background: #1d2534;
+      background: #221738;
       border-radius: 999px;
       margin-top: 10px;
       overflow: hidden;
@@ -245,7 +295,7 @@
 
     .mini-bar-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--void) 0%, var(--accent) 100%);
       border-radius: 999px;
       transition: width 0.3s ease;
     }
@@ -253,8 +303,8 @@
     .scan-note {
       font-size: 0.82rem;
       color: var(--gold);
-      background: rgba(210, 153, 34, 0.12);
-      border: 1px solid rgba(227, 179, 65, 0.3);
+      background: rgba(240, 192, 90, 0.12);
+      border: 1px solid rgba(240, 192, 90, 0.32);
       padding: 6px 12px;
       border-radius: 8px;
       margin-bottom: 14px;
@@ -268,7 +318,7 @@
     th, td {
       text-align: left;
       padding: 11px 10px;
-      border-bottom: 1px solid #1e2636;
+      border-bottom: 1px solid rgba(51, 36, 82, 0.65);
     }
 
     th {
@@ -280,13 +330,13 @@
     }
 
     .diff-lfr { color: var(--lfr); }
-    .diff-normal { color: #4da3ff; }
-    .diff-heroic { color: #c06cff; }
+    .diff-normal { color: #5caeff; }
+    .diff-heroic { color: #c77dff; }
     .diff-mythic { color: var(--mythic); }
 
     .pending-val {
       color: var(--muted);
-      opacity: 0.5;
+      opacity: 0.55;
       font-style: italic;
       font-size: 0.85rem;
     }
@@ -321,14 +371,14 @@
       flex: 1;
       max-width: 140px;
       height: 6px;
-      background: #1d2534;
+      background: #221738;
       border-radius: 999px;
       overflow: hidden;
     }
 
     .srv-bar-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--void) 0%, var(--accent) 100%);
       border-radius: 999px;
     }
 
@@ -360,7 +410,7 @@
     <div class="top-bar">
       <h2>Raid Scan Status &amp; Difficulty Breakdown</h2>
     </div>
-    <div id="raidScanNotice"></div>
+        <div id="raidScanNotice"></div>
     <div style="overflow-x:auto;">
       <table>
         <thead>
@@ -424,6 +474,28 @@
       return null;
     }
 
+    function toggleRegion(reg) {
+      if (excludedRegions.has(reg)) {
+        excludedRegions.delete(reg);
+        updateDashboard();
+        return;
+      }
+
+      if (excludedRegions.size >= rawData.regions.length - 1) return;
+
+      const targetBox = document.querySelector('.box[data-region="' + reg + '"]');
+      if (targetBox) {
+        targetBox.classList.add("fading-out");
+        setTimeout(() => {
+          excludedRegions.add(reg);
+          updateDashboard();
+        }, 180);
+      } else {
+        excludedRegions.add(reg);
+        updateDashboard();
+      }
+    }
+
     function renderRegionControls() {
       const bar = document.getElementById("regionFilterBar");
       const pills = document.getElementById("regionPills");
@@ -439,14 +511,7 @@
         const btn = el("button", "reg-pill " + (isExcluded ? "excluded" : "active"), (isExcluded ? "✕ " : "✓ ") + reg);
         btn.type = "button";
         btn.title = "Click to " + (isExcluded ? "include" : "exclude") + " " + reg;
-        btn.addEventListener("click", () => {
-          if (excludedRegions.has(reg)) {
-            excludedRegions.delete(reg);
-          } else if (excludedRegions.size < rawData.regions.length - 1) {
-            excludedRegions.add(reg);
-          }
-          updateDashboard();
-        });
+        btn.addEventListener("click", () => toggleRegion(reg));
         pills.appendChild(btn);
       });
     }
@@ -481,23 +546,24 @@
       const grid = document.getElementById("statsGrid");
       grid.innerHTML = "";
 
-      rawData.regions.forEach(([reg, cnt]) => {
-        const isExcluded = excludedRegions.has(reg);
-        const pct = (!isExcluded && displayedTotal > 0)
+      activeRegions.forEach(([reg, cnt]) => {
+        const pct = displayedTotal > 0
           ? ((cnt / displayedTotal) * 100).toFixed(1)
           : "0.0";
 
-        const box = el("div", "box" + (isExcluded ? " dimmed" : ""));
+        const box = el("div", "box");
+        box.dataset.region = reg;
+
         const top = el("div", "box-top");
         top.appendChild(el("span", "reg-tag", reg));
-        top.appendChild(el("span", "reg-pct", isExcluded ? "Excluded" : pct + "%"));
+        top.appendChild(el("span", "reg-pct", pct + "%"));
 
         box.appendChild(top);
         box.appendChild(el("div", "num", cnt.toLocaleString()));
 
         const miniBar = el("div", "mini-bar");
         const fill = el("div", "mini-bar-fill");
-        fill.style.width = (isExcluded ? 0 : pct) + "%";
+        fill.style.width = pct + "%";
         miniBar.appendChild(fill);
         box.appendChild(miniBar);
 
@@ -530,8 +596,16 @@
         tr.appendChild(nameTd);
 
         const statusTd = document.createElement("td");
-        const statusText = r.phase || (r.done ? "Done" : "Scanning...");
-        statusTd.appendChild(el("span", "badge " + (r.done ? "badge-done" : "badge-prog"), statusText));
+        const rawStatus = r.phase || (r.done ? "Done" : "Scanning...");
+        const displayStatus = rawStatus.replace(/^Chars\s+/i, "");
+        const badge = el("span", "badge " + (r.done ? "badge-done" : "badge-prog"), displayStatus);
+
+        if (/w\.\d+\/\d+\s+p\.\d+/i.test(rawStatus)) {
+          badge.classList.add("badge-tooltip");
+          badge.title = "The amount of windows left, and page it is currently on";
+        }
+
+        statusTd.appendChild(badge);
         tr.appendChild(statusTd);
 
         [r.LFR, r.Normal, r.Heroic, r.Mythic].forEach(val => {
@@ -613,7 +687,7 @@
       renderServers();
     }
 
-    function loadWeek(weekId) {
+        function loadWeek(weekId) {
       fetch("data/" + weekId + ".json?t=" + Date.now())
         .then(r => r.json())
         .then(data => {
