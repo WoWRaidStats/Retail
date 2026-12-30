@@ -792,9 +792,13 @@
         May: "May", Jun: "June", Jul: "July", Aug: "August",
         Sep: "September", Oct: "October", Nov: "November", Dec: "December"
       };
-      const fullMonth = monthMatch ? (monthNames[monthMatch[1]] || monthMatch[1]) : "Weeks";
-      const year = yearMatch ? " " + yearMatch[1] : "";
-      return fullMonth + year;
+      const shortMonth = monthMatch ? monthMatch[1] : "";
+      const fullMonth = monthNames[shortMonth] || shortMonth || "Weeks";
+      let year = yearMatch ? parseInt(yearMatch[1], 10) : null;
+      if (year && shortMonth === "Dec" && weekLabel.includes("Jan ")) {
+        year -= 1;
+      }
+      return fullMonth + (year ? " " + year : "");
     }
 
     function detectCurrentWeek(weeks) {
