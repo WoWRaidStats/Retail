@@ -2,7 +2,7 @@
   "weekId": "2026-12-29",
   "window": "Dec 29 \u2013 Jan 04, 2027",
   "status": "Active Week (updates hourly)",
-  "updatedAt": "2027-01-01 21:57 UTC",
+  "updatedAt": "2027-01-01 23:03 UTC",
   "raids": [
     {
       "name": "The Venomous Abyss",
@@ -10,33 +10,33 @@
       "charsDone": false,
       "diffsDone": false,
       "truncated": false,
-      "phase": "Chars w.11/17 p.2",
-      "pagesScanned": 368,
+      "phase": "Chars w.11/17 p.1",
+      "pagesScanned": 382,
       "lastPage": -1,
       "LFR": 0,
       "Normal": 0,
       "Heroic": 0,
       "Mythic": 0,
-      "totalUnique": 161917
+      "totalUnique": 162911
     }
   ],
-  "grandTotalUnique": 161917,
+  "grandTotalUnique": 162911,
   "regions": [
     [
       "CN",
-      77507
+      77511
     ],
     [
       "EU",
-      39679
+      40445
     ],
     [
       "US",
-      36238
+      36461
     ],
     [
       "KR",
-      6793
+      6794
     ],
     [
       "TW",
@@ -46,7 +46,7 @@
   "servers": [
     [
       "Silver Hand (CN)",
-      6757
+      6758
     ],
     [
       "Azshara (KR)",
@@ -54,7 +54,7 @@
     ],
     [
       "Alar (CN)",
-      5170
+      5171
     ],
     [
       "Deathwing (CN)",
@@ -62,11 +62,11 @@
     ],
     [
       "Area 52 (US)",
-      3628
+      3647
     ],
     [
       "Illidan (US)",
-      3259
+      3282
     ],
     [
       "Burning Blade (CN)",
@@ -74,11 +74,11 @@
     ],
     [
       "Stormrage (US)",
-      2758
+      2782
     ],
     [
       "Silvermoon (EU)",
-      2672
+      2744
     ],
     [
       "Anzu (CN)",
@@ -90,11 +90,11 @@
     ],
     [
       "Tarren Mill (EU)",
-      2146
+      2208
     ],
     [
       "Kazzak (EU)",
-      2132
+      2175
     ],
     [
       "Isillien (CN)",
@@ -105,12 +105,12 @@
       1965
     ],
     [
-      "The Masters Glaive (CN)",
-      1916
+      "Draenor (EU)",
+      1919
     ],
     [
-      "Draenor (EU)",
-      1897
+      "The Masters Glaive (CN)",
+      1916
     ],
     [
       "Scarlet Crusade (CN)",
@@ -118,31 +118,31 @@
     ],
     [
       "Tichondrius (US)",
-      1713
+      1724
     ],
     [
       "Howling Fjord (EU)",
-      1659
+      1675
+    ],
+    [
+      "Twisting Nether (EU)",
+      1557
     ],
     [
       "Grim Batol (CN)",
       1547
     ],
     [
-      "Twisting Nether (EU)",
-      1530
+      "Blackhand (EU)",
+      1519
+    ],
+    [
+      "Hyjal (EU)",
+      1519
     ],
     [
       "Valley Of Kings (CN)",
       1503
-    ],
-    [
-      "Hyjal (EU)",
-      1500
-    ],
-    [
-      "Blackhand (EU)",
-      1480
     ],
     [
       "Pandaren (CN)",
@@ -154,11 +154,11 @@
     ],
     [
       "Gordunni (EU)",
-      1288
+      1304
     ],
     [
       "Sargeras (US)",
-      1278
+      1294
     ],
     [
       "Chillwind Point (CN)",
@@ -169,56 +169,56 @@
       1238
     ],
     [
-      "Zuljin (US)",
-      1213
-    ],
-    [
       "Antonidas (EU)",
-      1205
+      1233
     ],
     [
-      "Malganis (US)",
-      1118
-    ],
-    [
-      "Thrall (US)",
-      1111
-    ],
-    [
-      "Ragnaros (US)",
-      1107
+      "Zuljin (US)",
+      1224
     ],
     [
       "Blackmoore (EU)",
-      1090
+      1123
+    ],
+    [
+      "Malganis (US)",
+      1121
+    ],
+    [
+      "Thrall (US)",
+      1115
+    ],
+    [
+      "Ragnaros (US)",
+      1111
     ],
     [
       "Proudmoore (US)",
-      1048
+      1056
+    ],
+    [
+      "Ravencrest (EU)",
+      982
     ],
     [
       "Doomwalker (CN)",
       981
     ],
     [
-      "Ravencrest (EU)",
-      972
-    ],
-    [
       "Quelthalas (US)",
-      966
+      975
     ],
     [
       "Frostmourne (US)",
-      942
+      944
     ],
     [
       "Ragnaros (EU)",
-      918
+      938
     ],
     [
       "Blackrock (EU)",
-      908
+      924
     ],
     [
       "Frostmourne (CN)",
@@ -226,7 +226,7 @@
     ],
     [
       "Moon Guard (US)",
-      834
+      842
     ],
     [
       "Eldrethalas (CN)",
@@ -238,7 +238,7 @@
     ],
     [
       "Dalaran (US)",
-      692
+      694
     ],
     [
       "Echo Ridge (CN)",
@@ -246,23 +246,23 @@
     ],
     [
       "Azralon (US)",
-      670
+      673
+    ],
+    [
+      "Thrall (EU)",
+      661
     ],
     [
       "The Golden Plains (CN)",
       659
     ],
     [
-      "Thrall (EU)",
-      646
-    ],
-    [
       "Argent Dawn (EU)",
-      644
+      655
     ],
     [
       "Drakthul (EU)",
-      627
+      636
     ],
     [
       "Kelthuzad (CN)",
@@ -270,7 +270,7 @@
     ],
     [
       "Burning Legion (EU)",
-      566
+      578
     ],
     [
       "Li Li (CN)",
@@ -278,15 +278,15 @@
     ],
     [
       "Bleeding Hollow (US)",
-      555
+      559
     ],
     [
       "Eredar (EU)",
-      498
+      510
     ],
     [
       "Ysondre (EU)",
-      494
+      501
     ],
     [
       "Swiftwind (CN)",
@@ -294,35 +294,35 @@
     ],
     [
       "Archimonde (EU)",
-      460
+      468
     ],
     [
       "Soulflayer (EU)",
-      455
+      457
     ],
     [
       "Eversong (EU)",
-      451
+      456
     ],
     [
       "Dalaran (EU)",
-      436
+      448
+    ],
+    [
+      "Sanguino (EU)",
+      433
+    ],
+    [
+      "Doomhammer (EU)",
+      427
     ],
     [
       "Hectae (CN)",
       425
     ],
     [
-      "Sanguino (EU)",
-      419
-    ],
-    [
       "Dark Iron (CN)",
       419
-    ],
-    [
-      "Doomhammer (EU)",
-      417
     ],
     [
       "Galakrond (CN)",
@@ -330,23 +330,23 @@
     ],
     [
       "Hyjal (US)",
-      404
+      405
     ],
     [
       "Hyjal (KR)",
-      399
+      400
     ],
     [
       "Dreadmist Peak (CN)",
       396
     ],
     [
-      "Stormscale (EU)",
-      384
+      "Turalyon (EU)",
+      394
     ],
     [
-      "Turalyon (EU)",
-      384
+      "Stormscale (EU)",
+      388
     ],
     [
       "Barthilas (US)",
@@ -354,11 +354,11 @@
     ],
     [
       "Wyrmrest Accord (US)",
-      365
+      366
     ],
     [
       "Pozzo Delleternit\u00e0 (EU)",
-      364
+      366
     ],
     [
       "Zealot Blade (CN)",
@@ -366,27 +366,27 @@
     ],
     [
       "Sylvanas (EU)",
-      329
+      335
+    ],
+    [
+      "Khaz Modan (EU)",
+      330
     ],
     [
       "Well Of Eternity (CN)",
       326
     ],
     [
-      "Khaz Modan (EU)",
+      "Nemesis (EU)",
+      324
+    ],
+    [
+      "Kelthuzad (US)",
       323
     ],
     [
       "Frostmane (CN)",
       323
-    ],
-    [
-      "Kelthuzad (US)",
-      322
-    ],
-    [
-      "Nemesis (EU)",
-      317
     ],
     [
       "Illidan (CN)",
@@ -406,7 +406,7 @@
     ],
     [
       "Emerald Dream (US)",
-      290
+      291
     ],
     [
       "Anachronos (CN)",
@@ -418,18 +418,18 @@
     ],
     [
       "Drakkari (US)",
-      276
+      278
     ],
     [
       "Theramore (CN)",
       261
     ],
     [
-      "Thunder Axe Fortress (CN)",
+      "Holy Chanter (CN)",
       260
     ],
     [
-      "Holy Chanter (CN)",
+      "Thunder Axe Fortress (CN)",
       260
     ],
     [
@@ -442,7 +442,7 @@
     ],
     [
       "Dun Modr (EU)",
-      251
+      253
     ],
     [
       "Bleeding Hollow (CN)",
@@ -462,7 +462,7 @@
     ],
     [
       "Dun Morogh (EU)",
-      223
+      227
     ],
     [
       "Lightbringer (US)",
@@ -471,6 +471,10 @@
     [
       "Dragonmaw (CN)",
       215
+    ],
+    [
+      "Outland (EU)",
+      210
     ],
     [
       "Nozdormu (CN)",
@@ -485,23 +489,19 @@
       206
     ],
     [
-      "Azjolnerub (CN)",
-      205
-    ],
-    [
       "Whisperwind (US)",
       205
     ],
     [
-      "Outland (EU)",
+      "Azjolnerub (CN)",
       205
     ],
     [
-      "Moonglade (CN)",
-      203
+      "Kiljaeden (US)",
+      204
     ],
     [
-      "Kiljaeden (US)",
+      "Moonglade (CN)",
       203
     ],
     [
@@ -509,19 +509,19 @@
       201
     ],
     [
-      "Arthas (CN)",
-      195
+      "Norgannon (EU)",
+      198
     ],
     [
-      "Frostwolf (CN)",
-      190
+      "Arthas (CN)",
+      195
     ],
     [
       "Medivh (CN)",
       190
     ],
     [
-      "Norgannon (EU)",
+      "Frostwolf (CN)",
       190
     ],
     [
@@ -534,7 +534,7 @@
     ],
     [
       "Malganis (EU)",
-      181
+      184
     ],
     [
       "Skywall (CN)",
@@ -573,11 +573,11 @@
       166
     ],
     [
-      "Hellscream (KR)",
+      "Emerald Dream (CN)",
       164
     ],
     [
-      "Emerald Dream (CN)",
+      "Hellscream (KR)",
       164
     ],
     [
@@ -593,7 +593,7 @@
       161
     ],
     [
-      "Rexxar (CN)",
+      "Stranglethorn (CN)",
       161
     ],
     [
@@ -601,12 +601,12 @@
       161
     ],
     [
-      "Stranglethorn (CN)",
+      "Rexxar (CN)",
       161
     ],
     [
       "Elune (EU)",
-      156
+      158
     ],
     [
       "Icecrown (CN)",
@@ -621,11 +621,15 @@
       150
     ],
     [
+      "Zuljin (EU)",
+      149
+    ],
+    [
       "Kaleidoscope Star (CN)",
       149
     ],
     [
-      "Zuljin (EU)",
+      "Burning Legion (KR)",
       148
     ],
     [
@@ -634,10 +638,6 @@
     ],
     [
       "Hearthglen (CN)",
-      148
-    ],
-    [
-      "Burning Legion (KR)",
       148
     ],
     [
@@ -674,19 +674,15 @@
     ],
     [
       "Thunderlord (US)",
-      140
-    ],
-    [
-      "Ashenvale (CN)",
-      139
+      141
     ],
     [
       "Windrunner (KR)",
       139
     ],
     [
-      "Deephome (CN)",
-      136
+      "Ashenvale (CN)",
+      139
     ],
     [
       "Lothar (CN)",
@@ -701,15 +697,19 @@
       136
     ],
     [
+      "Deephome (CN)",
+      136
+    ],
+    [
       "Bladefist (CN)",
       135
     ],
     [
-      "The Underbog (CN)",
+      "Bone Wastes (CN)",
       133
     ],
     [
-      "Bone Wastes (CN)",
+      "The Underbog (CN)",
       133
     ],
     [
@@ -721,47 +721,47 @@
       130
     ],
     [
+      "Guldan (CN)",
+      129
+    ],
+    [
       "Cenarius (KR)",
       129
     ],
     [
-      "Guldan (CN)",
-      129
+      "Aggramar (US)",
+      128
     ],
     [
       "Silverpine Forest (CN)",
       127
     ],
     [
-      "Aggramar (US)",
-      127
+      "Alleria (EU)",
+      126
+    ],
+    [
+      "Arathor (EU)",
+      126
     ],
     [
       "Greymane (CN)",
       125
     ],
     [
-      "Alleria (EU)",
-      125
-    ],
-    [
-      "Arathor (EU)",
-      124
+      "Magtheridon (EU)",
+      123
     ],
     [
       "Lightnings Blade (CN)",
       123
     ],
     [
-      "Aerie Peak (US)",
-      122
-    ],
-    [
-      "Magtheridon (EU)",
-      122
-    ],
-    [
       "Draenor (CN)",
+      122
+    ],
+    [
+      "Aerie Peak (US)",
       122
     ],
     [
@@ -773,10 +773,6 @@
       121
     ],
     [
-      "Elune (CN)",
-      120
-    ],
-    [
       "Loken (CN)",
       120
     ],
@@ -785,8 +781,8 @@
       120
     ],
     [
-      "Archimonde (CN)",
-      119
+      "Elune (CN)",
+      120
     ],
     [
       "Gorehowl (CN)",
@@ -794,6 +790,18 @@
     ],
     [
       "Cenarius (US)",
+      119
+    ],
+    [
+      "Archimonde (CN)",
+      119
+    ],
+    [
+      "Aggra Portugu\u00eas (EU)",
+      118
+    ],
+    [
+      "Falathim (CN)",
       118
     ],
     [
@@ -801,7 +809,7 @@
       117
     ],
     [
-      "Falathim (CN)",
+      "Stormreaver (EU)",
       117
     ],
     [
@@ -809,16 +817,8 @@
       116
     ],
     [
-      "Stormreaver (EU)",
-      115
-    ],
-    [
-      "Aggra Portugu\u00eas (EU)",
-      115
-    ],
-    [
-      "Stonetalon Peak (CN)",
-      115
+      "Khazgoroth (US)",
+      116
     ],
     [
       "Demonslayer (CN)",
@@ -829,15 +829,19 @@
       115
     ],
     [
+      "Stonetalon Peak (CN)",
+      115
+    ],
+    [
       "Feralas (CN)",
       114
     ],
     [
-      "Khazgoroth (US)",
+      "Mannoroth (US)",
       114
     ],
     [
-      "Mannoroth (US)",
+      "Destromath (US)",
       113
     ],
     [
@@ -849,15 +853,19 @@
       113
     ],
     [
-      "Earthen Ring (US)",
-      112
+      "Defias Brotherhood (EU)",
+      113
     ],
     [
-      "Defias Brotherhood (EU)",
-      112
+      "Earthen Ring (US)",
+      113
     ],
     [
       "Silvermoon (US)",
+      113
+    ],
+    [
+      "Guardian Blade (CN)",
       112
     ],
     [
@@ -865,19 +873,15 @@
       112
     ],
     [
-      "Guardian Blade (CN)",
-      112
-    ],
-    [
       "Ravencrest (CN)",
       111
     ],
     [
-      "Destromath (US)",
-      111
+      "Arathi (CN)",
+      110
     ],
     [
-      "Nagrand (US)",
+      "Azshara (US)",
       110
     ],
     [
@@ -885,12 +889,16 @@
       110
     ],
     [
-      "Arathi (CN)",
+      "Temple Of Elune (CN)",
       110
     ],
     [
-      "Temple Of Elune (CN)",
+      "Nagrand (US)",
       110
+    ],
+    [
+      "Die Aldor (EU)",
+      109
     ],
     [
       "Bronze Dragonflight (CN)",
@@ -901,11 +909,7 @@
       108
     ],
     [
-      "Azshara (US)",
-      108
-    ],
-    [
-      "Thaurissan (CN)",
+      "Kirin Tor (EU)",
       107
     ],
     [
@@ -913,11 +917,7 @@
       107
     ],
     [
-      "Kirin Tor (EU)",
-      107
-    ],
-    [
-      "Die Aldor (EU)",
+      "Thaurissan (CN)",
       107
     ],
     [
@@ -925,15 +925,11 @@
       106
     ],
     [
-      "Wing Of The Whelping (CN)",
-      105
-    ],
-    [
-      "Thunderaan (CN)",
-      105
-    ],
-    [
       "Korgath (US)",
+      105
+    ],
+    [
+      "Wing Of The Whelping (CN)",
       105
     ],
     [
@@ -941,19 +937,23 @@
       105
     ],
     [
+      "Thunderaan (CN)",
+      105
+    ],
+    [
+      "Elune (US)",
+      104
+    ],
+    [
       "Whispering Shore (CN)",
       104
     ],
     [
-      "Elune (US)",
+      "Icecrown (US)",
       103
     ],
     [
       "Deathwhisper (CN)",
-      103
-    ],
-    [
-      "Icecrown (US)",
       103
     ],
     [
@@ -969,31 +969,39 @@
       101
     ],
     [
-      "Sylvanas (CN)",
-      100
-    ],
-    [
       "Xavian (CN)",
       100
     ],
     [
       "Malfurion (EU)",
-      99
+      100
+    ],
+    [
+      "Sylvanas (CN)",
+      100
     ],
     [
       "Garr (CN)",
       99
     ],
     [
+      "Azgalor (US)",
+      99
+    ],
+    [
+      "Saurfang (US)",
+      99
+    ],
+    [
+      "Arthas (US)",
+      98
+    ],
+    [
       "Arathor (CN)",
       98
     ],
     [
-      "Saurfang (US)",
-      98
-    ],
-    [
-      "Azgalor (US)",
+      "Thousand Needles (CN)",
       98
     ],
     [
@@ -1005,7 +1013,7 @@
       98
     ],
     [
-      "Thousand Needles (CN)",
+      "Uldaman (EU)",
       97
     ],
     [
@@ -1013,15 +1021,11 @@
       97
     ],
     [
-      "Arthas (US)",
-      97
-    ],
-    [
       "Bonechewer (US)",
       96
     ],
     [
-      "Kaelthas (CN)",
+      "Alexstrasza (CN)",
       95
     ],
     [
@@ -1029,11 +1033,7 @@
       95
     ],
     [
-      "Alexstrasza (CN)",
-      95
-    ],
-    [
-      "Fray Island (CN)",
+      "Kaelthas (CN)",
       95
     ],
     [
@@ -1041,24 +1041,8 @@
       95
     ],
     [
-      "Uldaman (EU)",
+      "Fray Island (CN)",
       95
-    ],
-    [
-      "Northrend (CN)",
-      94
-    ],
-    [
-      "Shadowfang Keep (CN)",
-      94
-    ],
-    [
-      "Marrowgar (CN)",
-      94
-    ],
-    [
-      "Arthas (TW)",
-      94
     ],
     [
       "Alakir (CN)",
@@ -1066,14 +1050,30 @@
     ],
     [
       "Hellscream (US)",
-      93
+      94
+    ],
+    [
+      "Northrend (CN)",
+      94
+    ],
+    [
+      "Marrowgar (CN)",
+      94
+    ],
+    [
+      "Shadowfang Keep (CN)",
+      94
+    ],
+    [
+      "Arthas (TW)",
+      94
     ],
     [
       "Amanthul (EU)",
       93
     ],
     [
-      "Altar Of Storms (CN)",
+      "Exodar (EU)",
       92
     ],
     [
@@ -1081,7 +1081,15 @@
       92
     ],
     [
-      "Exodar (EU)",
+      "Altar Of Storms (CN)",
+      92
+    ],
+    [
+      "Aegwynn (EU)",
+      92
+    ],
+    [
+      "Azjolnerub (EU)",
       91
     ],
     [
@@ -1089,12 +1097,8 @@
       91
     ],
     [
-      "Azjolnerub (EU)",
-      91
-    ],
-    [
       "Chamber Of Aspects (EU)",
-      90
+      91
     ],
     [
       "Darkhan (CN)",
@@ -1105,15 +1109,11 @@
       90
     ],
     [
+      "Quelthalas (EU)",
+      90
+    ],
+    [
       "Khadgar (CN)",
-      89
-    ],
-    [
-      "Hakkar (CN)",
-      89
-    ],
-    [
-      "Rangers (CN)",
       89
     ],
     [
@@ -1121,20 +1121,24 @@
       89
     ],
     [
-      "Aegwynn (EU)",
+      "Alleria (US)",
       89
     ],
     [
-      "Quelthalas (EU)",
-      88
+      "Rangers (CN)",
+      89
+    ],
+    [
+      "Hakkar (CN)",
+      89
     ],
     [
       "Daggerspine (CN)",
       88
     ],
     [
-      "Alleria (US)",
-      88
+      "Stormreaver (US)",
+      87
     ],
     [
       "Uldaman (CN)",
@@ -1145,10 +1149,6 @@
       87
     ],
     [
-      "Stormreaver (US)",
-      86
-    ],
-    [
       "Sapphiron (CN)",
       86
     ],
@@ -1157,16 +1157,20 @@
       86
     ],
     [
-      "Menethil (CN)",
-      85
-    ],
-    [
       "Fenris (CN)",
       85
     ],
     [
-      "Shadow Council (CN)",
-      84
+      "Menethil (CN)",
+      85
+    ],
+    [
+      "Frostmane (EU)",
+      85
+    ],
+    [
+      "Burning Blade (EU)",
+      85
     ],
     [
       "Deepfury (CN)",
@@ -1185,11 +1189,15 @@
       84
     ],
     [
-      "Burning Blade (EU)",
+      "Shadow Council (CN)",
       84
     ],
     [
-      "Danath Trollbane (CN)",
+      "Storm Eye (CN)",
+      83
+    ],
+    [
+      "Dentarg (EU)",
       83
     ],
     [
@@ -1197,11 +1205,7 @@
       83
     ],
     [
-      "Frostmane (EU)",
-      83
-    ],
-    [
-      "Storm Eye (CN)",
+      "Uldum (EU)",
       83
     ],
     [
@@ -1209,8 +1213,8 @@
       83
     ],
     [
-      "Uldum (EU)",
-      82
+      "Danath Trollbane (CN)",
+      83
     ],
     [
       "Gurubashi (US)",
@@ -1225,20 +1229,24 @@
       81
     ],
     [
+      "Entropius (CN)",
+      81
+    ],
+    [
       "Murmur (CN)",
       81
     ],
     [
-      "Dentarg (EU)",
-      81
-    ],
-    [
-      "Entropius (CN)",
+      "Grim Batol (EU)",
       81
     ],
     [
       "Sutarn (CN)",
       80
+    ],
+    [
+      "Nerzhul (US)",
+      79
     ],
     [
       "Borean Tundra (EU)",
@@ -1249,11 +1257,11 @@
       79
     ],
     [
-      "Nerzhul (US)",
-      79
+      "Sargeras (CN)",
+      78
     ],
     [
-      "Sargeras (CN)",
+      "Argent Dawn (US)",
       78
     ],
     [
@@ -1265,19 +1273,7 @@
       78
     ],
     [
-      "Nemesis (US)",
-      77
-    ],
-    [
-      "Grim Batol (EU)",
-      77
-    ],
-    [
-      "Dathremar (CN)",
-      77
-    ],
-    [
-      "Lethon (CN)",
+      "Turalyon (US)",
       77
     ],
     [
@@ -1285,7 +1281,15 @@
       77
     ],
     [
-      "Turalyon (US)",
+      "Wrathbringer (TW)",
+      77
+    ],
+    [
+      "Nemesis (US)",
+      77
+    ],
+    [
+      "Dathremar (CN)",
       77
     ],
     [
@@ -1293,11 +1297,27 @@
       77
     ],
     [
-      "Wrathbringer (TW)",
+      "Lethon (CN)",
       77
     ],
     [
-      "Argent Dawn (US)",
+      "Zirkel Des Cenarius (EU)",
+      76
+    ],
+    [
+      "Emeriss (CN)",
+      76
+    ],
+    [
+      "Malygos (EU)",
+      76
+    ],
+    [
+      "Maiev Shadowsong (CN)",
+      76
+    ],
+    [
+      "Sargeras (EU)",
       76
     ],
     [
@@ -1309,12 +1329,12 @@
       76
     ],
     [
-      "Maiev Shadowsong (CN)",
-      76
+      "Whisperwind (TW)",
+      75
     ],
     [
-      "Emeriss (CN)",
-      76
+      "Caverns Of Time (CN)",
+      75
     ],
     [
       "Chillwind Point (TW)",
@@ -1325,23 +1345,11 @@
       75
     ],
     [
+      "Blackscar (EU)",
+      75
+    ],
+    [
       "Kiljaeden (CN)",
-      75
-    ],
-    [
-      "Whisperwind (TW)",
-      75
-    ],
-    [
-      "Sargeras (EU)",
-      75
-    ],
-    [
-      "Zirkel Des Cenarius (EU)",
-      75
-    ],
-    [
-      "Booty Bay (CN)",
       75
     ],
     [
@@ -1349,19 +1357,15 @@
       75
     ],
     [
-      "Caverns Of Time (CN)",
+      "Booty Bay (CN)",
       75
     ],
     [
-      "Hakkar (US)",
-      74
-    ],
-    [
-      "The Botanica (CN)",
-      74
-    ],
-    [
       "Outland (CN)",
+      74
+    ],
+    [
+      "Kargath (US)",
       74
     ],
     [
@@ -1369,19 +1373,15 @@
       74
     ],
     [
-      "Blackscar (EU)",
-      73
+      "The Botanica (CN)",
+      74
     ],
     [
-      "Senjin (US)",
-      73
+      "Hakkar (US)",
+      74
     ],
     [
-      "Kargath (US)",
-      73
-    ],
-    [
-      "Malygos (EU)",
+      "Arygos (EU)",
       73
     ],
     [
@@ -1389,11 +1389,15 @@
       73
     ],
     [
-      "Varian (CN)",
-      72
+      "Senjin (US)",
+      73
     ],
     [
       "Dalvengyr (CN)",
+      72
+    ],
+    [
+      "Varian (CN)",
       72
     ],
     [
@@ -1409,19 +1413,11 @@
       71
     ],
     [
-      "Arygos (EU)",
-      71
-    ],
-    [
-      "Gold Road (CN)",
+      "Searinox (CN)",
       71
     ],
     [
       "Neltharion (CN)",
-      71
-    ],
-    [
-      "Searinox (CN)",
       71
     ],
     [
@@ -1433,11 +1429,15 @@
       71
     ],
     [
-      "Onyxia (CN)",
-      70
+      "Gold Road (CN)",
+      71
     ],
     [
       "Blue Dragonflight (CN)",
+      70
+    ],
+    [
+      "Onyxia (CN)",
       70
     ],
     [
@@ -1445,11 +1445,11 @@
       70
     ],
     [
-      "Winterspring (CN)",
+      "Hellfire (EU)",
       69
     ],
     [
-      "Gallywix (US)",
+      "Winterspring (CN)",
       69
     ],
     [
@@ -1457,31 +1457,19 @@
       69
     ],
     [
-      "Stormscale (CN)",
-      69
-    ],
-    [
       "Explorers League (CN)",
       69
     ],
     [
-      "Lothar (US)",
-      68
+      "Gallywix (US)",
+      69
     ],
     [
-      "Draka (US)",
-      68
-    ],
-    [
-      "The Mechanar (CN)",
-      68
+      "Stormscale (CN)",
+      69
     ],
     [
       "Dark Phantom (CN)",
-      68
-    ],
-    [
-      "Nerzhul (CN)",
       68
     ],
     [
@@ -1489,11 +1477,43 @@
       68
     ],
     [
+      "The Mechanar (CN)",
+      68
+    ],
+    [
+      "Malfurion (US)",
+      68
+    ],
+    [
+      "Lothar (US)",
+      68
+    ],
+    [
       "Strand Of The Ancients (CN)",
       68
     ],
     [
+      "Draka (US)",
+      68
+    ],
+    [
+      "Nerzhul (CN)",
+      68
+    ],
+    [
+      "The Maelstrom (EU)",
+      67
+    ],
+    [
+      "Turalyon (CN)",
+      67
+    ],
+    [
       "Hyjal (CN)",
+      67
+    ],
+    [
+      "Durotan (CN)",
       67
     ],
     [
@@ -1505,34 +1525,6 @@
       67
     ],
     [
-      "Durotan (CN)",
-      67
-    ],
-    [
-      "The Maelstrom (EU)",
-      67
-    ],
-    [
-      "Hellfire (EU)",
-      67
-    ],
-    [
-      "Turalyon (CN)",
-      67
-    ],
-    [
-      "Lights Hope (TW)",
-      66
-    ],
-    [
-      "Malfurion (US)",
-      66
-    ],
-    [
-      "Lanathel (CN)",
-      66
-    ],
-    [
       "Tortheldrin (CN)",
       66
     ],
@@ -1541,15 +1533,19 @@
       66
     ],
     [
+      "Lanathel (CN)",
+      66
+    ],
+    [
+      "Lights Hope (TW)",
+      66
+    ],
+    [
+      "Auchindoun (EU)",
+      66
+    ],
+    [
       "Executus (CN)",
-      65
-    ],
-    [
-      "Bloodscalp (CN)",
-      65
-    ],
-    [
-      "Madoran (CN)",
       65
     ],
     [
@@ -1565,23 +1561,23 @@
       65
     ],
     [
-      "Auchindoun (EU)",
+      "Bloodscalp (CN)",
       65
     ],
     [
-      "Gilneas (US)",
-      64
+      "Lordaeron (EU)",
+      65
+    ],
+    [
+      "Madoran (CN)",
+      65
+    ],
+    [
+      "Cthun (EU)",
+      65
     ],
     [
       "Demon Fall Canyon (TW)",
-      64
-    ],
-    [
-      "Tyrs Hand (CN)",
-      64
-    ],
-    [
-      "Agamaggan (CN)",
       64
     ],
     [
@@ -1589,27 +1585,31 @@
       64
     ],
     [
-      "Cthun (EU)",
-      64
-    ],
-    [
       "Chromaggus (CN)",
       64
     ],
     [
-      "Perenolde (US)",
-      63
+      "Agamaggan (CN)",
+      64
     ],
     [
-      "Skywall (TW)",
-      63
+      "Perenolde (US)",
+      64
+    ],
+    [
+      "Gilneas (US)",
+      64
+    ],
+    [
+      "Tyrs Hand (CN)",
+      64
     ],
     [
       "Shadow Labyrinth (CN)",
       63
     ],
     [
-      "Dathremar (US)",
+      "Lightbringer (EU)",
       63
     ],
     [
@@ -1617,19 +1617,19 @@
       63
     ],
     [
+      "Skywall (TW)",
+      63
+    ],
+    [
+      "Dathremar (US)",
+      63
+    ],
+    [
       "Burning Blade (US)",
       63
     ],
     [
-      "Lordaeron (EU)",
-      62
-    ],
-    [
-      "Rivendare (CN)",
-      62
-    ],
-    [
-      "Aggramar (CN)",
+      "Fire Plume Ridge (CN)",
       62
     ],
     [
@@ -1637,15 +1637,7 @@
       62
     ],
     [
-      "Nordrassil (US)",
-      62
-    ],
-    [
-      "Bloodhoof (US)",
-      62
-    ],
-    [
-      "Fire Plume Ridge (CN)",
+      "Ambossar (EU)",
       62
     ],
     [
@@ -1653,11 +1645,23 @@
       62
     ],
     [
-      "Lightbringer (EU)",
-      61
+      "Rivendare (CN)",
+      62
     ],
     [
-      "Dreamwalker (CN)",
+      "Bloodhoof (US)",
+      62
+    ],
+    [
+      "Nordrassil (US)",
+      62
+    ],
+    [
+      "Aggramar (CN)",
+      62
+    ],
+    [
+      "Runetotem (CN)",
       61
     ],
     [
@@ -1665,11 +1669,7 @@
       61
     ],
     [
-      "Anetheron (CN)",
-      61
-    ],
-    [
-      "Runetotem (CN)",
+      "Dreamwalker (CN)",
       61
     ],
     [
@@ -1677,20 +1677,20 @@
       61
     ],
     [
-      "Jubeithos (US)",
-      60
+      "Azjolnerub (US)",
+      61
     ],
     [
-      "Icecrown (TW)",
-      60
-    ],
-    [
-      "Malygos (US)",
-      60
+      "Anetheron (CN)",
+      61
     ],
     [
       "Azshara (EU)",
-      60
+      61
+    ],
+    [
+      "Garrosh (EU)",
+      61
     ],
     [
       "Itharius (CN)",
@@ -1701,7 +1701,15 @@
       60
     ],
     [
-      "Azjolnerub (US)",
+      "Icecrown (TW)",
+      60
+    ],
+    [
+      "Jubeithos (US)",
+      60
+    ],
+    [
+      "Malygos (US)",
       60
     ],
     [
@@ -1709,7 +1717,7 @@
       59
     ],
     [
-      "Shadow Council (US)",
+      "Kult Der Verdammten (EU)",
       59
     ],
     [
@@ -1717,23 +1725,23 @@
       59
     ],
     [
+      "Shadow Council (US)",
+      59
+    ],
+    [
       "Tyrande (EU)",
       59
     ],
     [
-      "Felmyst (CN)",
-      58
-    ],
-    [
-      "Ambossar (EU)",
-      58
-    ],
-    [
-      "Garrosh (EU)",
-      58
-    ],
-    [
       "Gyth (CN)",
+      58
+    ],
+    [
+      "Darkspear (US)",
+      58
+    ],
+    [
+      "Rexxar (EU)",
       58
     ],
     [
@@ -1741,11 +1749,27 @@
       58
     ],
     [
-      "Kult Der Verdammten (EU)",
+      "Felmyst (CN)",
       58
     ],
     [
       "Ghostlands (US)",
+      57
+    ],
+    [
+      "Cenarion Circle (US)",
+      57
+    ],
+    [
+      "Anvilmar (CN)",
+      57
+    ],
+    [
+      "Forscherliga (EU)",
+      57
+    ],
+    [
+      "Galakrond (EU)",
       57
     ],
     [
@@ -1757,19 +1781,7 @@
       57
     ],
     [
-      "Anvilmar (CN)",
-      57
-    ],
-    [
-      "River Pride (CN)",
-      56
-    ],
-    [
-      "Blackrock (CN)",
-      56
-    ],
-    [
-      "Rexxar (EU)",
+      "Shattrath (EU)",
       56
     ],
     [
@@ -1777,7 +1789,15 @@
       56
     ],
     [
-      "Forscherliga (EU)",
+      "Blackrock (CN)",
+      56
+    ],
+    [
+      "River Pride (CN)",
+      56
+    ],
+    [
+      "Alexstrasza (US)",
       56
     ],
     [
@@ -1785,8 +1805,20 @@
       56
     ],
     [
-      "Cenarion Circle (US)",
-      56
+      "Demon Fall Canyon (CN)",
+      55
+    ],
+    [
+      "Thunderhorn (US)",
+      55
+    ],
+    [
+      "Nozdormu (EU)",
+      55
+    ],
+    [
+      "Minahonda (EU)",
+      55
     ],
     [
       "Suramar (CN)",
@@ -1797,7 +1829,7 @@
       55
     ],
     [
-      "Ragnaros (CN)",
+      "Jindo (CN)",
       55
     ],
     [
@@ -1805,15 +1837,11 @@
       55
     ],
     [
-      "Jindo (CN)",
-      55
-    ],
-    [
-      "Thunderhorn (US)",
-      55
-    ],
-    [
       "Hellscream (CN)",
+      55
+    ],
+    [
+      "Greymane (US)",
       55
     ],
     [
@@ -1821,27 +1849,15 @@
       55
     ],
     [
-      "Demon Fall Canyon (CN)",
+      "Ragnaros (CN)",
       55
     ],
     [
-      "Galakrond (EU)",
-      55
-    ],
-    [
-      "Minahonda (EU)",
-      55
-    ],
-    [
-      "Arygos (TW)",
+      "Baelgun (CN)",
       54
     ],
     [
-      "Greymane (US)",
-      54
-    ],
-    [
-      "Direwing (CN)",
+      "Doomhammer (US)",
       54
     ],
     [
@@ -1849,11 +1865,7 @@
       54
     ],
     [
-      "Alexstrasza (US)",
-      54
-    ],
-    [
-      "Baelgun (CN)",
+      "Direwing (CN)",
       54
     ],
     [
@@ -1865,23 +1877,27 @@
       54
     ],
     [
+      "Suramar (US)",
+      54
+    ],
+    [
+      "Arygos (TW)",
+      54
+    ],
+    [
       "Blood Furnace (CN)",
       54
     ],
     [
-      "Shattrath (EU)",
-      54
-    ],
-    [
-      "Darkspear (US)",
-      54
-    ],
-    [
       "Moonrunner (US)",
+      54
+    ],
+    [
+      "Grizzly Hills (US)",
       53
     ],
     [
-      "Suramar (US)",
+      "Durotan (US)",
       53
     ],
     [
@@ -1893,27 +1909,19 @@
       53
     ],
     [
-      "Emerald Dream (EU)",
+      "Les Sentinelles (EU)",
       53
     ],
     [
-      "Dragonblight (EU)",
-      52
+      "Emerald Dream (EU)",
+      53
     ],
     [
       "Ossirian (CN)",
       52
     ],
     [
-      "Durotan (US)",
-      52
-    ],
-    [
-      "Magtheridon (US)",
-      52
-    ],
-    [
-      "Nozdormu (EU)",
+      "Baelgun (EU)",
       52
     ],
     [
@@ -1921,7 +1929,7 @@
       52
     ],
     [
-      "Doomhammer (US)",
+      "Magtheridon (US)",
       52
     ],
     [
@@ -1929,35 +1937,11 @@
       52
     ],
     [
-      "Grizzly Hills (US)",
+      "Dragonblight (EU)",
       52
-    ],
-    [
-      "Les Sentinelles (EU)",
-      52
-    ],
-    [
-      "Thunderhorn (CN)",
-      51
-    ],
-    [
-      "Draenor (US)",
-      51
     ],
     [
       "Kul Tiras (CN)",
-      51
-    ],
-    [
-      "Gnomeregan (US)",
-      51
-    ],
-    [
-      "Moknathal (US)",
-      51
-    ],
-    [
-      "Earthen Ring (EU)",
       51
     ],
     [
@@ -1965,11 +1949,31 @@
       51
     ],
     [
-      "Baelgun (EU)",
-      50
+      "Gnomeregan (US)",
+      51
     ],
     [
-      "Echo Isles (US)",
+      "Earthen Ring (EU)",
+      51
+    ],
+    [
+      "Thunderhorn (CN)",
+      51
+    ],
+    [
+      "Arthas (EU)",
+      51
+    ],
+    [
+      "Moknathal (US)",
+      51
+    ],
+    [
+      "Draenor (US)",
+      51
+    ],
+    [
+      "Kilrogg (EU)",
       50
     ],
     [
@@ -1981,19 +1985,23 @@
       50
     ],
     [
-      "Kilrogg (EU)",
-      49
+      "Alexstrasza (EU)",
+      50
+    ],
+    [
+      "Echo Isles (US)",
+      50
     ],
     [
       "Sundown Marsh (CN)",
       49
     ],
     [
-      "Arthas (EU)",
+      "Kul Tiras (US)",
       49
     ],
     [
-      "Dragonblight (US)",
+      "Shuhalo (US)",
       49
     ],
     [
@@ -2001,16 +2009,12 @@
       49
     ],
     [
-      "Cenarius (CN)",
-      48
+      "Dragonblight (US)",
+      49
     ],
     [
-      "Goldrinn (EU)",
-      48
-    ],
-    [
-      "Alexstrasza (EU)",
-      48
+      "Madmortem (EU)",
+      49
     ],
     [
       "Duskwood (CN)",
@@ -2021,19 +2025,19 @@
       48
     ],
     [
-      "Shuhalo (US)",
-      48
-    ],
-    [
       "Aggramar (EU)",
       48
     ],
     [
-      "Kul Tiras (US)",
+      "Goldrinn (EU)",
       48
     ],
     [
       "Los Errantes (EU)",
+      48
+    ],
+    [
+      "Cenarius (CN)",
       48
     ],
     [
@@ -2045,15 +2049,11 @@
       48
     ],
     [
-      "Madmortem (EU)",
+      "Fordragon (EU)",
       48
     ],
     [
-      "Mugthol (US)",
-      47
-    ],
-    [
-      "Prestor (CN)",
+      "Teldrassil (EU)",
       47
     ],
     [
@@ -2061,7 +2061,19 @@
       47
     ],
     [
-      "Fordragon (EU)",
+      "Mugthol (US)",
+      47
+    ],
+    [
+      "Aerie Peak (EU)",
+      47
+    ],
+    [
+      "Proudmoore (EU)",
+      47
+    ],
+    [
+      "Prestor (CN)",
       47
     ],
     [
@@ -2073,11 +2085,15 @@
       47
     ],
     [
-      "Llane (US)",
+      "Rommath (CN)",
       46
     ],
     [
-      "Rommath (CN)",
+      "Stormscale (US)",
+      46
+    ],
+    [
+      "Dooms Vigil (CN)",
       46
     ],
     [
@@ -2085,16 +2101,28 @@
       46
     ],
     [
-      "Teldrassil (EU)",
+      "Llane (US)",
       46
     ],
     [
-      "Aerie Peak (EU)",
-      46
+      "Shadowsong (EU)",
+      45
     ],
     [
-      "Dooms Vigil (CN)",
-      46
+      "Dawnbringer (US)",
+      45
+    ],
+    [
+      "Tichondrius (EU)",
+      45
+    ],
+    [
+      "Veknilash (US)",
+      45
+    ],
+    [
+      "Khaz Modan (US)",
+      45
     ],
     [
       "Spirestone (US)",
@@ -2105,39 +2133,35 @@
       45
     ],
     [
-      "Khaz Modan (US)",
-      45
-    ],
-    [
-      "Stormscale (US)",
-      45
-    ],
-    [
-      "Tichondrius (EU)",
-      45
-    ],
-    [
       "Magtheridon (CN)",
       45
     ],
     [
-      "Dawnbringer (US)",
+      "Boulderfist (US)",
       45
+    ],
+    [
+      "Exodar (US)",
+      44
+    ],
+    [
+      "Norgannon (US)",
+      44
+    ],
+    [
+      "Anvilmar (US)",
+      44
     ],
     [
       "Fizzcrank (US)",
       44
     ],
     [
-      "Gorgonnash (CN)",
-      44
-    ],
-    [
-      "Borean Tundra (US)",
-      44
-    ],
-    [
       "Chogall (US)",
+      44
+    ],
+    [
+      "Les Clairvoyants (EU)",
       44
     ],
     [
@@ -2149,11 +2173,11 @@
       44
     ],
     [
-      "Veknilash (US)",
+      "Gorgonnash (CN)",
       44
     ],
     [
-      "Exodar (US)",
+      "Borean Tundra (US)",
       44
     ],
     [
@@ -2165,63 +2189,7 @@
       44
     ],
     [
-      "Proudmoore (EU)",
-      43
-    ],
-    [
-      "Neptulon (CN)",
-      43
-    ],
-    [
-      "Immolthar (CN)",
-      43
-    ],
-    [
-      "Darkspear (EU)",
-      43
-    ],
-    [
-      "Hellscream (TW)",
-      43
-    ],
-    [
-      "Shadowsong (EU)",
-      43
-    ],
-    [
-      "Blackhand (US)",
-      43
-    ],
-    [
-      "Gorefiend (US)",
-      43
-    ],
-    [
-      "Norgannon (US)",
-      43
-    ],
-    [
-      "Boulderfist (US)",
-      43
-    ],
-    [
       "Blackmoore (CN)",
-      43
-    ],
-    [
-      "Azuregos (CN)",
-      43
-    ],
-    [
-      "Sandfury (CN)",
-      43
-    ],
-    [
-      "Misha (US)",
-      43
-    ],
-    [
-      "Eranikus (CN)",
       43
     ],
     [
@@ -2229,7 +2197,67 @@
       43
     ],
     [
-      "Drakkisath (CN)",
+      "Gorefiend (US)",
+      43
+    ],
+    [
+      "Eranikus (CN)",
+      43
+    ],
+    [
+      "Sandfury (CN)",
+      43
+    ],
+    [
+      "Drekthar (EU)",
+      43
+    ],
+    [
+      "Hellscream (TW)",
+      43
+    ],
+    [
+      "Misha (US)",
+      43
+    ],
+    [
+      "Blackhand (US)",
+      43
+    ],
+    [
+      "Velen (US)",
+      43
+    ],
+    [
+      "Immolthar (CN)",
+      43
+    ],
+    [
+      "Durotan (EU)",
+      43
+    ],
+    [
+      "Azuregos (CN)",
+      43
+    ],
+    [
+      "Darkspear (EU)",
+      43
+    ],
+    [
+      "Neptulon (CN)",
+      43
+    ],
+    [
+      "Thaurissan (US)",
+      42
+    ],
+    [
+      "Area 52 (EU)",
+      42
+    ],
+    [
+      "Wildhammer (EU)",
       42
     ],
     [
@@ -2241,19 +2269,7 @@
       42
     ],
     [
-      "Thaurissan (US)",
-      42
-    ],
-    [
-      "Anvilmar (US)",
-      42
-    ],
-    [
-      "Durotan (EU)",
-      42
-    ],
-    [
-      "Velen (US)",
+      "Drakkisath (CN)",
       42
     ],
     [
@@ -2261,11 +2277,11 @@
       42
     ],
     [
-      "Dragonmaw (TW)",
-      41
+      "Skullcrusher (US)",
+      42
     ],
     [
-      "Dustwind Gulch (CN)",
+      "Bladefist (US)",
       41
     ],
     [
@@ -2273,23 +2289,7 @@
       41
     ],
     [
-      "Nazjatar (CN)",
-      41
-    ],
-    [
-      "Skullcrusher (US)",
-      41
-    ],
-    [
-      "Sunstrider (CN)",
-      41
-    ],
-    [
-      "Voljin (EU)",
-      41
-    ],
-    [
-      "Quelthalas (CN)",
+      "Uldaman (US)",
       41
     ],
     [
@@ -2297,31 +2297,47 @@
       41
     ],
     [
-      "Uldaman (US)",
-      41
-    ],
-    [
-      "Drekthar (EU)",
-      41
-    ],
-    [
-      "Bladefist (US)",
-      41
-    ],
-    [
-      "Les Clairvoyants (EU)",
+      "Voljin (EU)",
       41
     ],
     [
       "Die Nachtwache (EU)",
-      40
+      41
     ],
     [
-      "Area 52 (EU)",
-      40
+      "Sunstrider (CN)",
+      41
+    ],
+    [
+      "Dragonmaw (TW)",
+      41
+    ],
+    [
+      "Quelthalas (CN)",
+      41
+    ],
+    [
+      "Dustwind Gulch (CN)",
+      41
+    ],
+    [
+      "Nazjatar (CN)",
+      41
+    ],
+    [
+      "Medivh (US)",
+      41
     ],
     [
       "Madoran (US)",
+      40
+    ],
+    [
+      "Ashenvale (EU)",
+      40
+    ],
+    [
+      "Perenolde (EU)",
       40
     ],
     [
@@ -2333,11 +2349,23 @@
       40
     ],
     [
-      "Perenolde (EU)",
+      "Feathermoon (US)",
       40
     ],
     [
-      "Duskwood (US)",
+      "Agamaggan (US)",
+      39
+    ],
+    [
+      "Kargath (EU)",
+      39
+    ],
+    [
+      "Stormrage (EU)",
+      39
+    ],
+    [
+      "Grom (EU)",
       39
     ],
     [
@@ -2349,22 +2377,6 @@
       39
     ],
     [
-      "Spirestone (TW)",
-      39
-    ],
-    [
-      "Stormrage (EU)",
-      39
-    ],
-    [
-      "Feathermoon (US)",
-      39
-    ],
-    [
-      "Ashenvale (EU)",
-      39
-    ],
-    [
       "Bladespire (CN)",
       39
     ],
@@ -2373,47 +2385,15 @@
       39
     ],
     [
-      "Jammalan (CN)",
-      38
+      "Duskwood (US)",
+      39
     ],
     [
-      "Vaelastrasz (CN)",
-      38
+      "Spirestone (TW)",
+      39
     ],
     [
-      "Ahnqiraj (CN)",
-      38
-    ],
-    [
-      "Nagrand (EU)",
-      38
-    ],
-    [
-      "Zulaman (CN)",
-      38
-    ],
-    [
-      "Kargath (EU)",
-      38
-    ],
-    [
-      "Ozumat (CN)",
-      38
-    ],
-    [
-      "Medivh (US)",
-      38
-    ],
-    [
-      "Hydraxis (CN)",
-      38
-    ],
-    [
-      "Thunder Bluff (CN)",
-      38
-    ],
-    [
-      "Astranaar (CN)",
+      "Baelgun (US)",
       38
     ],
     [
@@ -2421,11 +2401,23 @@
       38
     ],
     [
-      "Menethil (TW)",
+      "Nagrand (EU)",
       38
     ],
     [
-      "Baelgun (US)",
+      "Jammalan (CN)",
+      38
+    ],
+    [
+      "Astranaar (CN)",
+      38
+    ],
+    [
+      "Zulaman (CN)",
+      38
+    ],
+    [
+      "Lich King (EU)",
       38
     ],
     [
@@ -2433,47 +2425,39 @@
       38
     ],
     [
-      "Agamaggan (US)",
+      "Menethil (TW)",
       38
     ],
     [
-      "Queldorei (TW)",
-      37
+      "Thunder Bluff (CN)",
+      38
     ],
     [
-      "Hydraxis (US)",
-      37
-    ],
-    [
-      "Todeswache (EU)",
-      37
-    ],
-    [
-      "Antonidas (US)",
-      37
-    ],
-    [
-      "Wildhammer (EU)",
-      37
-    ],
-    [
-      "Dustbelcher (CN)",
-      37
-    ],
-    [
-      "Medivh (EU)",
-      37
+      "Ozumat (CN)",
+      38
     ],
     [
       "Thunderhorn (EU)",
-      37
+      38
     ],
     [
-      "Anubarak (EU)",
-      37
+      "Ahnqiraj (CN)",
+      38
     ],
     [
-      "Winterchill (CN)",
+      "Todeswache (EU)",
+      38
+    ],
+    [
+      "Hydraxis (CN)",
+      38
+    ],
+    [
+      "Vaelastrasz (CN)",
+      38
+    ],
+    [
+      "Medivh (EU)",
       37
     ],
     [
@@ -2481,7 +2465,7 @@
       37
     ],
     [
-      "Grom (EU)",
+      "Korialstrasz (US)",
       37
     ],
     [
@@ -2489,15 +2473,11 @@
       37
     ],
     [
-      "Lich King (EU)",
+      "Darkmoon Faire (EU)",
       37
     ],
     [
-      "Shattered Hand (EU)",
-      37
-    ],
-    [
-      "Firegut (CN)",
+      "Queldorei (TW)",
       37
     ],
     [
@@ -2505,11 +2485,7 @@
       37
     ],
     [
-      "Eldrethalas (US)",
-      37
-    ],
-    [
-      "Korialstrasz (US)",
+      "Anubarak (EU)",
       37
     ],
     [
@@ -2517,39 +2493,51 @@
       37
     ],
     [
-      "Darkmoon Faire (EU)",
+      "Shattered Hand (EU)",
       37
+    ],
+    [
+      "Hydraxis (US)",
+      37
+    ],
+    [
+      "Firegut (CN)",
+      37
+    ],
+    [
+      "Eldrethalas (US)",
+      37
+    ],
+    [
+      "Winterchill (CN)",
+      37
+    ],
+    [
+      "Antonidas (US)",
+      37
+    ],
+    [
+      "Saurfang (EU)",
+      37
+    ],
+    [
+      "Dustbelcher (CN)",
+      37
+    ],
+    [
+      "La Croisade \u00c9carlate (EU)",
+      36
     ],
     [
       "Chants \u00c9ternels (EU)",
       36
     ],
     [
-      "Brutallus (CN)",
+      "Eonar (EU)",
       36
     ],
     [
-      "Blades Edge (US)",
-      36
-    ],
-    [
-      "Die Silberne Hand (EU)",
-      36
-    ],
-    [
-      "Cairne (US)",
-      36
-    ],
-    [
-      "Malorne (EU)",
-      36
-    ],
-    [
-      "Balnazzar (CN)",
-      36
-    ],
-    [
-      "La Croisade \u00c9carlate (EU)",
+      "Tirion (EU)",
       36
     ],
     [
@@ -2557,7 +2545,31 @@
       36
     ],
     [
+      "Cairne (US)",
+      36
+    ],
+    [
+      "Balnazzar (CN)",
+      36
+    ],
+    [
+      "Moonglade (EU)",
+      36
+    ],
+    [
       "Booty Bay (EU)",
+      36
+    ],
+    [
+      "Die Silberne Hand (EU)",
+      36
+    ],
+    [
+      "Malorne (EU)",
+      36
+    ],
+    [
+      "Brutallus (CN)",
       36
     ],
     [
@@ -2565,27 +2577,23 @@
       36
     ],
     [
-      "Uther (US)",
-      35
-    ],
-    [
-      "Moonglade (EU)",
-      35
-    ],
-    [
-      "Tirion (EU)",
-      35
-    ],
-    [
-      "Tol Barad (CN)",
-      35
+      "Blades Edge (US)",
+      36
     ],
     [
       "Eredar (US)",
-      35
+      36
     ],
     [
-      "Dark Portal (CN)",
+      "Der Rat Von Dalaran (EU)",
+      36
+    ],
+    [
+      "Azuregos (EU)",
+      36
+    ],
+    [
+      "Tol Barad (CN)",
       35
     ],
     [
@@ -2593,7 +2601,7 @@
       35
     ],
     [
-      "Saurfang (EU)",
+      "Tanaris (US)",
       35
     ],
     [
@@ -2601,43 +2609,15 @@
       35
     ],
     [
-      "Tanaris (US)",
+      "Dark Portal (CN)",
       35
     ],
     [
-      "Azuregos (EU)",
+      "Uther (US)",
       35
     ],
     [
-      "Quedanas (CN)",
-      34
-    ],
-    [
-      "Stromgarde Keep (CN)",
-      34
-    ],
-    [
-      "Angrathar (CN)",
-      34
-    ],
-    [
-      "Ungoro (CN)",
-      34
-    ],
-    [
-      "Destromath (EU)",
-      34
-    ],
-    [
-      "Varimathras (CN)",
-      34
-    ],
-    [
-      "Eonar (EU)",
-      34
-    ],
-    [
-      "Arathor (US)",
+      "Nazgrel (US)",
       34
     ],
     [
@@ -2645,15 +2625,19 @@
       34
     ],
     [
-      "Der Rat Von Dalaran (EU)",
+      "Varimathras (CN)",
       34
     ],
     [
-      "Shadowmoon (US)",
+      "Destromath (EU)",
       34
     ],
     [
-      "Wildhammer (US)",
+      "Quedanas (CN)",
+      34
+    ],
+    [
+      "Ungoro (CN)",
       34
     ],
     [
@@ -2661,11 +2645,7 @@
       34
     ],
     [
-      "Nazgrel (US)",
-      34
-    ],
-    [
-      "Onyxia (EU)",
+      "Anetheron (EU)",
       34
     ],
     [
@@ -2674,14 +2654,34 @@
     ],
     [
       "Dreadmaul (US)",
-      33
+      34
+    ],
+    [
+      "Stromgarde Keep (CN)",
+      34
+    ],
+    [
+      "Wildhammer (US)",
+      34
+    ],
+    [
+      "Angrathar (CN)",
+      34
+    ],
+    [
+      "Shadowmoon (US)",
+      34
+    ],
+    [
+      "Arathor (US)",
+      34
+    ],
+    [
+      "Onyxia (EU)",
+      34
     ],
     [
       "Nesingwary (US)",
-      33
-    ],
-    [
-      "Guldan (KR)",
       33
     ],
     [
@@ -2701,23 +2701,27 @@
       33
     ],
     [
-      "Anetheron (EU)",
-      32
-    ],
-    [
-      "Deathguard (EU)",
-      32
-    ],
-    [
-      "Soulflayer (CN)",
-      32
-    ],
-    [
-      "Drenden (US)",
-      32
+      "Guldan (KR)",
+      33
     ],
     [
       "Darksorrow (EU)",
+      32
+    ],
+    [
+      "Bloodhoof (EU)",
+      32
+    ],
+    [
+      "Krasus (EU)",
+      32
+    ],
+    [
+      "Maelstrom (CN)",
+      32
+    ],
+    [
+      "Lothar (EU)",
       32
     ],
     [
@@ -2725,7 +2729,19 @@
       32
     ],
     [
-      "Krasus (EU)",
+      "Staghelm (US)",
+      32
+    ],
+    [
+      "Frostwhisper (EU)",
+      32
+    ],
+    [
+      "Abyssal Maw (CN)",
+      32
+    ],
+    [
+      "Drenden (US)",
       32
     ],
     [
@@ -2737,35 +2753,15 @@
       32
     ],
     [
-      "Maelstrom (CN)",
+      "Deathguard (EU)",
       32
     ],
     [
-      "Abyssal Maw (CN)",
+      "Soulflayer (CN)",
       32
-    ],
-    [
-      "Lothar (EU)",
-      31
-    ],
-    [
-      "Rexxar (US)",
-      31
     ],
     [
       "Eredar (CN)",
-      31
-    ],
-    [
-      "Frostwhisper (EU)",
-      31
-    ],
-    [
-      "Bloodhoof (EU)",
-      31
-    ],
-    [
-      "Nefarian (CN)",
       31
     ],
     [
@@ -2777,7 +2773,7 @@
       31
     ],
     [
-      "Staghelm (US)",
+      "Bronze Dragonflight (EU)",
       31
     ],
     [
@@ -2785,11 +2781,19 @@
       31
     ],
     [
-      "Sethekk (CN)",
+      "Nefarian (CN)",
+      31
+    ],
+    [
+      "Rexxar (US)",
+      31
+    ],
+    [
+      "Twisting Nether (US)",
       30
     ],
     [
-      "Bronze Dragonflight (EU)",
+      "Ghostlands (EU)",
       30
     ],
     [
@@ -2797,23 +2801,11 @@
       30
     ],
     [
-      "Akama (CN)",
+      "Sethekk (CN)",
       30
     ],
     [
       "Stonemaul (US)",
-      30
-    ],
-    [
-      "Twisting Nether (US)",
-      30
-    ],
-    [
-      "Crushridge (US)",
-      30
-    ],
-    [
-      "Cassandra (CN)",
       30
     ],
     [
@@ -2825,6 +2817,34 @@
       30
     ],
     [
+      "Cassandra (CN)",
+      30
+    ],
+    [
+      "Varimathras (EU)",
+      30
+    ],
+    [
+      "Crushridge (US)",
+      30
+    ],
+    [
+      "Akama (CN)",
+      30
+    ],
+    [
+      "Runetotem (US)",
+      29
+    ],
+    [
+      "Echsenkessel (EU)",
+      29
+    ],
+    [
+      "Blackwater Raiders (US)",
+      29
+    ],
+    [
       "Mannoroth (EU)",
       29
     ],
@@ -2833,27 +2853,15 @@
       29
     ],
     [
-      "Drakthul (US)",
-      29
-    ],
-    [
-      "Alterac Mountains (US)",
-      29
-    ],
-    [
-      "Runetotem (US)",
-      29
-    ],
-    [
-      "Blackwater Raiders (US)",
-      29
-    ],
-    [
       "Dalaran (KR)",
       29
     ],
     [
-      "Nighthaven (CN)",
+      "Drakthul (US)",
+      29
+    ],
+    [
+      "Kelthuzad (EU)",
       29
     ],
     [
@@ -2861,23 +2869,19 @@
       29
     ],
     [
-      "Varimathras (EU)",
+      "Nighthaven (CN)",
       29
     ],
     [
-      "Ghostlands (EU)",
+      "Alterac Mountains (US)",
       29
-    ],
-    [
-      "Kurdran (CN)",
-      28
-    ],
-    [
-      "Tanaris (CN)",
-      28
     ],
     [
       "Gorgonnash (EU)",
+      28
+    ],
+    [
+      "Kurdran (CN)",
       28
     ],
     [
@@ -2885,7 +2889,15 @@
       28
     ],
     [
+      "Culte De La Rive Noire (EU)",
+      28
+    ],
+    [
       "Destromath (CN)",
+      28
+    ],
+    [
+      "Tanaris (CN)",
       28
     ],
     [
@@ -2893,19 +2905,11 @@
       28
     ],
     [
-      "Aviana (CN)",
-      27
-    ],
-    [
-      "Smolderthorn (US)",
-      27
+      "Azuremyst (EU)",
+      28
     ],
     [
       "Valanar (CN)",
-      27
-    ],
-    [
-      "Echsenkessel (EU)",
       27
     ],
     [
@@ -2913,40 +2917,16 @@
       27
     ],
     [
-      "Culte De La Rive Noire (EU)",
+      "Smolderthorn (US)",
       27
-    ],
-    [
-      "Azuremyst (EU)",
-      27
-    ],
-    [
-      "The Scryers (US)",
-      26
-    ],
-    [
-      "Shattered Hand (US)",
-      26
     ],
     [
       "Blades Edge (EU)",
-      26
+      27
     ],
     [
-      "Norgannon (KR)",
-      26
-    ],
-    [
-      "Dethecus (EU)",
-      26
-    ],
-    [
-      "Kelthuzad (EU)",
-      26
-    ],
-    [
-      "Anachronos (EU)",
-      26
+      "Aviana (CN)",
+      27
     ],
     [
       "Arygos (US)",
@@ -2957,23 +2937,35 @@
       26
     ],
     [
+      "Anachronos (EU)",
+      26
+    ],
+    [
+      "Taerar (EU)",
+      26
+    ],
+    [
+      "Shattered Hand (US)",
+      26
+    ],
+    [
+      "Dethecus (EU)",
+      26
+    ],
+    [
+      "The Scryers (US)",
+      26
+    ],
+    [
+      "Norgannon (KR)",
+      26
+    ],
+    [
       "Garona (EU)",
       25
     ],
     [
-      "Sunstrider (EU)",
-      25
-    ],
-    [
-      "Xavius (EU)",
-      25
-    ],
-    [
-      "Confr\u00e9rie Du Thorium (EU)",
-      25
-    ],
-    [
-      "Dark Iron (US)",
+      "Winterhoof (US)",
       25
     ],
     [
@@ -2981,27 +2973,39 @@
       25
     ],
     [
-      "Kirin Tor (US)",
+      "Dark Iron (US)",
       25
     ],
     [
-      "Taerar (EU)",
+      "Sunstrider (EU)",
       25
     ],
     [
       "Die Ewige Wacht (EU)",
-      24
+      25
     ],
     [
-      "Winterhoof (US)",
-      24
+      "Kirin Tor (US)",
+      25
     ],
     [
-      "Farstriders (US)",
-      24
+      "Shendralar (EU)",
+      25
     ],
     [
-      "Throkferoth (EU)",
+      "Xavius (EU)",
+      25
+    ],
+    [
+      "Twilights Hammer (EU)",
+      25
+    ],
+    [
+      "Confr\u00e9rie Du Thorium (EU)",
+      25
+    ],
+    [
+      "Deathweaver (CN)",
       24
     ],
     [
@@ -3009,11 +3013,7 @@
       24
     ],
     [
-      "Shendralar (EU)",
-      24
-    ],
-    [
-      "Deathweaver (EU)",
+      "Farstriders (US)",
       24
     ],
     [
@@ -3021,39 +3021,23 @@
       24
     ],
     [
+      "Throkferoth (EU)",
+      24
+    ],
+    [
+      "Muradin (US)",
+      24
+    ],
+    [
+      "Deathweaver (EU)",
+      24
+    ],
+    [
       "Illidan (EU)",
       24
     ],
     [
-      "Deathweaver (CN)",
-      24
-    ],
-    [
-      "Twilights Hammer (EU)",
-      24
-    ],
-    [
-      "Alonsus (EU)",
-      23
-    ],
-    [
-      "Muradin (US)",
-      23
-    ],
-    [
       "Demon Soul (US)",
-      23
-    ],
-    [
-      "Khadgar (EU)",
-      23
-    ],
-    [
-      "Boulderfist (CN)",
-      23
-    ],
-    [
-      "Kul Tiras (EU)",
       23
     ],
     [
@@ -3061,7 +3045,19 @@
       23
     ],
     [
-      "Cleft Of Shadow (CN)",
+      "Der Mithrilorden (EU)",
+      23
+    ],
+    [
+      "Khadgar (EU)",
+      23
+    ],
+    [
+      "Kul Tiras (EU)",
+      23
+    ],
+    [
+      "Boulderfist (CN)",
       23
     ],
     [
@@ -3069,8 +3065,28 @@
       23
     ],
     [
+      "Cleft Of Shadow (CN)",
+      23
+    ],
+    [
       "Sisters Of Elune (US)",
       23
+    ],
+    [
+      "Alonsus (EU)",
+      23
+    ],
+    [
+      "The Shatar (EU)",
+      22
+    ],
+    [
+      "Archimonde (US)",
+      22
+    ],
+    [
+      "Frostmourne (EU)",
+      22
     ],
     [
       "Spinebreaker (US)",
@@ -3081,7 +3097,7 @@
       22
     ],
     [
-      "Archimonde (US)",
+      "Astalor (CN)",
       22
     ],
     [
@@ -3089,15 +3105,7 @@
       22
     ],
     [
-      "Der Mithrilorden (EU)",
-      22
-    ],
-    [
       "The Underbog (US)",
-      22
-    ],
-    [
-      "Astalor (CN)",
       22
     ],
     [
@@ -3105,11 +3113,31 @@
       22
     ],
     [
-      "Karazhan (EU)",
+      "Vashj (EU)",
       21
     ],
     [
-      "Wrathbringer (EU)",
+      "Undermine (US)",
+      21
+    ],
+    [
+      "Rajaxx (CN)",
+      21
+    ],
+    [
+      "Greymane (EU)",
+      21
+    ],
+    [
+      "Bronzebeard (US)",
+      21
+    ],
+    [
+      "Ulduar (EU)",
+      21
+    ],
+    [
+      "Karazhan (EU)",
       21
     ],
     [
@@ -3121,27 +3149,7 @@
       21
     ],
     [
-      "The Shatar (EU)",
-      21
-    ],
-    [
-      "Ulduar (EU)",
-      21
-    ],
-    [
-      "Bronzebeard (US)",
-      21
-    ],
-    [
-      "Rajaxx (CN)",
-      21
-    ],
-    [
       "Rexxar (KR)",
-      21
-    ],
-    [
-      "Frostmourne (EU)",
       21
     ],
     [
@@ -3149,19 +3157,19 @@
       21
     ],
     [
-      "Undermine (US)",
+      "Wrathbringer (EU)",
       21
     ],
     [
-      "Greymane (EU)",
-      20
+      "Onyxia (US)",
+      21
     ],
     [
-      "Ursin (US)",
-      20
+      "Zenedar (EU)",
+      21
     ],
     [
-      "Andorhal (US)",
+      "Ravenholdt (EU)",
       20
     ],
     [
@@ -3169,7 +3177,7 @@
       20
     ],
     [
-      "Onyxia (US)",
+      "Ursin (US)",
       20
     ],
     [
@@ -3177,59 +3185,15 @@
       20
     ],
     [
-      "Eldrethalas (EU)",
-      19
-    ],
-    [
-      "Vashj (EU)",
-      19
-    ],
-    [
-      "Maiev (US)",
-      19
-    ],
-    [
-      "Sacrolash (CN)",
-      19
-    ],
-    [
-      "Zenedar (EU)",
-      19
-    ],
-    [
-      "Eitrigg (US)",
-      19
-    ],
-    [
-      "Jaedenar (US)",
-      19
-    ],
-    [
-      "Detheroc (CN)",
-      19
-    ],
-    [
-      "Warsong (US)",
-      19
+      "Andorhal (US)",
+      20
     ],
     [
       "Dragonmaw (EU)",
-      19
+      20
     ],
     [
-      "Steamwheedle Cartel (EU)",
-      19
-    ],
-    [
-      "Therazane (CN)",
-      19
-    ],
-    [
-      "Ravenholdt (EU)",
-      19
-    ],
-    [
-      "Akilzon (CN)",
+      "Bloodfeather (EU)",
       19
     ],
     [
@@ -3237,31 +3201,63 @@
       19
     ],
     [
-      "Neptulon (EU)",
-      19
-    ],
-    [
       "Razuvious (EU)",
       19
     ],
     [
-      "Terokkar (US)",
-      18
-    ],
-    [
-      "Zuljin (CN)",
-      18
-    ],
-    [
-      "Thorium Brotherhood (US)",
-      18
+      "Warsong (US)",
+      19
     ],
     [
       "Kiljaeden (EU)",
-      18
+      19
     ],
     [
-      "Sindragosa (CN)",
+      "Neptulon (EU)",
+      19
+    ],
+    [
+      "Eldrethalas (EU)",
+      19
+    ],
+    [
+      "Jaedenar (US)",
+      19
+    ],
+    [
+      "Maiev (US)",
+      19
+    ],
+    [
+      "Detheroc (CN)",
+      19
+    ],
+    [
+      "Therazane (CN)",
+      19
+    ],
+    [
+      "Nathrezim (EU)",
+      19
+    ],
+    [
+      "Akilzon (CN)",
+      19
+    ],
+    [
+      "Eitrigg (US)",
+      19
+    ],
+    [
+      "Steamwheedle Cartel (EU)",
+      19
+    ],
+    [
+      "Sacrolash (CN)",
+      19
+    ],
+    [
+      "Stormrage (KR)",
       18
     ],
     [
@@ -3269,7 +3265,7 @@
       18
     ],
     [
-      "Dunemaul (US)",
+      "Terokkar (US)",
       18
     ],
     [
@@ -3277,11 +3273,23 @@
       18
     ],
     [
-      "Stormrage (KR)",
+      "Shattered Halls (US)",
       18
     ],
     [
-      "Nathrezim (EU)",
+      "Thorium Brotherhood (US)",
+      18
+    ],
+    [
+      "Sindragosa (CN)",
+      18
+    ],
+    [
+      "Dunemaul (US)",
+      18
+    ],
+    [
+      "Zuljin (CN)",
       18
     ],
     [
@@ -3289,19 +3297,11 @@
       18
     ],
     [
-      "Gorgonnash (US)",
-      17
+      "Die Arguswacht (EU)",
+      18
     ],
     [
-      "Maelstrom (US)",
-      17
-    ],
-    [
-      "Auchindoun (US)",
-      17
-    ],
-    [
-      "Executus (US)",
+      "Guldan (EU)",
       17
     ],
     [
@@ -3309,23 +3309,7 @@
       17
     ],
     [
-      "Bloodfeather (EU)",
-      17
-    ],
-    [
-      "Wildhammer (KR)",
-      17
-    ],
-    [
-      "Voljin (CN)",
-      17
-    ],
-    [
-      "Guldan (EU)",
-      17
-    ],
-    [
-      "Shattered Halls (US)",
+      "Auchindoun (US)",
       17
     ],
     [
@@ -3333,23 +3317,31 @@
       17
     ],
     [
-      "Die Arguswacht (EU)",
+      "Voljin (CN)",
       17
     ],
     [
-      "Draktharon (CN)",
-      16
+      "Executus (US)",
+      17
     ],
     [
-      "Gundrak (CN)",
-      16
+      "Gorgonnash (US)",
+      17
+    ],
+    [
+      "Wildhammer (KR)",
+      17
+    ],
+    [
+      "Maelstrom (US)",
+      17
+    ],
+    [
+      "Das Syndikat (EU)",
+      17
     ],
     [
       "Blackhand (CN)",
-      16
-    ],
-    [
-      "Twin Peaks (CN)",
       16
     ],
     [
@@ -3357,7 +3349,7 @@
       16
     ],
     [
-      "Korgall (EU)",
+      "Gundrak (CN)",
       16
     ],
     [
@@ -3365,7 +3357,19 @@
       16
     ],
     [
+      "Korgall (EU)",
+      16
+    ],
+    [
+      "Twin Peaks (CN)",
+      16
+    ],
+    [
       "Garona (CN)",
+      16
+    ],
+    [
+      "Emeriss (EU)",
       16
     ],
     [
@@ -3373,19 +3377,11 @@
       16
     ],
     [
-      "Jaedenar (EU)",
-      15
+      "Draktharon (CN)",
+      16
     ],
     [
-      "Arakarahm (EU)",
-      15
-    ],
-    [
-      "Skullcrusher (EU)",
-      15
-    ],
-    [
-      "Coilfang (US)",
+      "Mazrigos (EU)",
       15
     ],
     [
@@ -3397,15 +3393,23 @@
       15
     ],
     [
+      "Skullcrusher (EU)",
+      15
+    ],
+    [
+      "Coilfang (US)",
+      15
+    ],
+    [
+      "Arakarahm (EU)",
+      15
+    ],
+    [
+      "Jaedenar (EU)",
+      15
+    ],
+    [
       "Die Todeskrallen (EU)",
-      15
-    ],
-    [
-      "Das Syndikat (EU)",
-      15
-    ],
-    [
-      "Mazrigos (EU)",
       15
     ],
     [
@@ -3417,11 +3421,31 @@
       15
     ],
     [
-      "Emeriss (EU)",
-      15
+      "Rajaxx (EU)",
+      14
     ],
     [
       "Angerboda (CN)",
+      14
+    ],
+    [
+      "Vashj (US)",
+      14
+    ],
+    [
+      "Rivendare (US)",
+      14
+    ],
+    [
+      "Das Konsortium (EU)",
+      14
+    ],
+    [
+      "Gurubashi (CN)",
+      14
+    ],
+    [
+      "Haomarush (US)",
       14
     ],
     [
@@ -3433,19 +3457,7 @@
       14
     ],
     [
-      "Rivendare (US)",
-      14
-    ],
-    [
-      "Gurubashi (CN)",
-      14
-    ],
-    [
       "Vashj (CN)",
-      14
-    ],
-    [
-      "Haomarush (US)",
       14
     ],
     [
@@ -3453,43 +3465,7 @@
       14
     ],
     [
-      "Das Konsortium (EU)",
-      14
-    ],
-    [
-      "Vancleef (CN)",
-      13
-    ],
-    [
-      "Lightnings Blade (EU)",
-      13
-    ],
-    [
-      "Vashj (US)",
-      13
-    ],
-    [
-      "Detheroc (US)",
-      13
-    ],
-    [
-      "The Forgotten Coast (US)",
-      13
-    ],
-    [
-      "Laughing Skull (EU)",
-      13
-    ],
-    [
-      "Malfurion (KR)",
-      13
-    ],
-    [
-      "Veklor (EU)",
-      13
-    ],
-    [
-      "Anetheron (US)",
+      "Ysondre (US)",
       13
     ],
     [
@@ -3497,7 +3473,19 @@
       13
     ],
     [
-      "Ysondre (US)",
+      "Detheroc (US)",
+      13
+    ],
+    [
+      "Lightnings Blade (EU)",
+      13
+    ],
+    [
+      "Anetheron (US)",
+      13
+    ],
+    [
+      "Veklor (EU)",
       13
     ],
     [
@@ -3505,19 +3493,35 @@
       13
     ],
     [
-      "Rajaxx (EU)",
-      12
+      "The Forgotten Coast (US)",
+      13
     ],
     [
-      "Garithos (US)",
-      12
+      "Vancleef (CN)",
+      13
     ],
     [
-      "Nerathor (EU)",
-      12
+      "Malfurion (KR)",
+      13
+    ],
+    [
+      "Laughing Skull (EU)",
+      13
     ],
     [
       "Nazjatar (EU)",
+      13
+    ],
+    [
+      "Sentinels (US)",
+      12
+    ],
+    [
+      "The Venture Co (US)",
+      12
+    ],
+    [
+      "Burning Steppes (EU)",
       12
     ],
     [
@@ -3525,7 +3529,7 @@
       12
     ],
     [
-      "The Venture Co (US)",
+      "Nerathor (EU)",
       12
     ],
     [
@@ -3537,15 +3541,11 @@
       12
     ],
     [
-      "Sentinels (US)",
+      "Garithos (US)",
       12
     ],
     [
-      "Talnivarr (EU)",
-      11
-    ],
-    [
-      "Blackwing Lair (US)",
+      "Dethecus (US)",
       11
     ],
     [
@@ -3553,11 +3553,7 @@
       11
     ],
     [
-      "Draktharon (US)",
-      11
-    ],
-    [
-      "Burning Steppes (EU)",
+      "Blackwing Lair (US)",
       11
     ],
     [
@@ -3565,7 +3561,7 @@
       11
     ],
     [
-      "Bladefist (EU)",
+      "Scarshield Legion (EU)",
       11
     ],
     [
@@ -3573,7 +3569,19 @@
       11
     ],
     [
+      "Draktharon (US)",
+      11
+    ],
+    [
+      "Bladefist (EU)",
+      11
+    ],
+    [
       "Nefarian (EU)",
+      11
+    ],
+    [
+      "Talnivarr (EU)",
       11
     ],
     [
@@ -3581,11 +3589,19 @@
       11
     ],
     [
-      "Dethecus (US)",
-      11
+      "Bloodscalp (EU)",
+      10
     ],
     [
       "Tol Barad (US)",
+      10
+    ],
+    [
+      "Ebon Watch (CN)",
+      10
+    ],
+    [
+      "Der Abyssische Rat (EU)",
       10
     ],
     [
@@ -3597,27 +3613,7 @@
       10
     ],
     [
-      "Ebon Watch (CN)",
-      10
-    ],
-    [
-      "Scarshield Legion (EU)",
-      10
-    ],
-    [
-      "Nathrezim (US)",
-      9
-    ],
-    [
       "Gruul (CN)",
-      9
-    ],
-    [
-      "Bloodscalp (EU)",
-      9
-    ],
-    [
-      "Der Abyssische Rat (EU)",
       9
     ],
     [
@@ -3630,18 +3626,14 @@
     ],
     [
       "Trollbane (EU)",
-      8
+      9
     ],
     [
-      "Alexstrasza (KR)",
-      8
+      "Nathrezim (US)",
+      9
     ],
     [
       "Tortheldrin (US)",
-      8
-    ],
-    [
-      "Lethon (US)",
       8
     ],
     [
@@ -3649,19 +3641,27 @@
       8
     ],
     [
+      "Blutkessel (EU)",
+      8
+    ],
+    [
+      "Lethon (US)",
+      8
+    ],
+    [
       "Arathi (EU)",
       8
     ],
     [
-      "Blutkessel (EU)",
+      "Alexstrasza (KR)",
+      8
+    ],
+    [
+      "Zuldrak (CN)",
       7
     ],
     [
       "Nerzhul (EU)",
-      7
-    ],
-    [
-      "Zuldrak (CN)",
       7
     ],
     [
@@ -3673,7 +3673,7 @@
       6
     ],
     [
-      "The Venture Co (EU)",
+      "Dalvengyr (US)",
       6
     ],
     [
@@ -3681,19 +3681,19 @@
       6
     ],
     [
-      "Haomarush (EU)",
-      5
-    ],
-    [
       "Chromaggus (EU)",
-      5
+      6
     ],
     [
-      "Dalvengyr (US)",
-      5
+      "The Venture Co (EU)",
+      6
     ],
     [
       "Shattered Halls (EU)",
+      5
+    ],
+    [
+      "Haomarush (EU)",
       5
     ],
     [
